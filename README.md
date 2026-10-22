@@ -20,3 +20,7 @@ Run `docker compose up --build -d`, then open **http://localhost:8080**. See [DO
 ## Motion
 
 Motion Primitives supplies the rotating research labels, glowing border trail, tilt cards, text effects, and magnetic links. Watermelon supplies the character reveal, shimmer links, copy feedback, and animated tab indicators. Scroll reveals, a reading progress line, and orbiting profile accents tie them together. Use the pause button beside the theme switch to stop animations; system reduced-motion preferences are also respected.
+
+## Seasonal backgrounds
+
+The season picker changes both the palette and the full-page wallpaper: falling leaves in autumn, snow in winter, drifting petals in spring, and a sun with warm floating motes in summer. Themes work in light and dark mode, follow the saved selection or current season, and stop moving when paused or reduced motion is enabled. Mobile screens display fewer particles. The backgrounds use local icons and CSS, with no external images or weather service.

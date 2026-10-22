@@ -45,6 +45,7 @@ import {
 } from './portfolio-sections';
 import { SeasonPicker, useSeasonTheme } from './season-theme';
 import { profile } from './content';
+import { SeasonalBackground } from '@/components/seasonal-background';
 
 const navLinks = [
   ['work', 'Work'],
@@ -94,6 +95,7 @@ export default function Home() {
           data-season={theme.season}
           data-motion={reduce ? 'paused' : 'running'}
         >
+          <SeasonalBackground season={theme.season} />
           <a className="skip-link" href="#main">
             Skip to content
           </a>
@@ -221,19 +223,6 @@ export default function Home() {
           </header>
           <main id="main">
             <section id="top" className="hero" aria-labelledby="hero-title">
-              <div className="hero-aurora" aria-hidden="true" />
-              <div className="ambient-points" aria-hidden="true">
-                {Array.from({ length: 12 }, (_, i) => (
-                  <span
-                    key={i}
-                    style={{
-                      left: 7 + i * 8 + '%',
-                      top: 18 + ((i * 23) % 70) + '%',
-                      animationDelay: -i * 1.2 + 's',
-                    }}
-                  />
-                ))}
-              </div>
               <div className="container hero-layout">
                 <div className="hero-copy">
                   <img

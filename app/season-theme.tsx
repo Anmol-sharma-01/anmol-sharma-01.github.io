@@ -144,7 +144,7 @@ export function SeasonPicker({
           choose(value as Season | 'auto');
       }}
     >
-      <SelectTrigger className="season-trigger" aria-label="Color palette">
+      <SelectTrigger className="season-trigger" aria-label="Seasonal theme">
         <CalendarDays size={15} />
         <SelectValue>
           {choice === 'auto' ? label : seasons[choice].name}
