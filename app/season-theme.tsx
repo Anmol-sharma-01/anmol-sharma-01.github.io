@@ -20,10 +20,10 @@ export const seasons = {
   },
   winter: {
     name: 'Winter',
-    dark: '#80c9f1',
-    light: '#126a94',
-    secondDark: '#9aaeff',
-    secondLight: '#5653a7',
+    dark: '#9983ff',
+    light: '#5b47bf',
+    secondDark: '#68cfff',
+    secondLight: '#076885',
   },
   spring: {
     name: 'Spring',
@@ -54,7 +54,7 @@ export function seasonForDate(date: Date): Season {
 export function useSeasonTheme() {
   const [light, setLight] = useState(false);
   const [choice, setChoice] = useState<Season | 'auto'>('auto');
-  const [today, setToday] = useState<Season>('autumn');
+  const [today, setToday] = useState<Season>('winter');
   const [greeting, setGreeting] = useState('Hello there');
   const [dateLabel, setDateLabel] = useState('Cybersecurity + AI');
   useEffect(() => {
@@ -122,6 +122,7 @@ export function useSeasonTheme() {
     choose,
     season,
     palette,
+    today,
     greeting,
     dateLabel,
     style: { '--primary': accent, '--second': second } as CSSProperties,

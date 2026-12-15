@@ -1,400 +1,626 @@
-﻿'use client';
-
-/* oxlint-disable next/no-img-element -- Small local avatar is served directly by static GitHub Pages. */
+'use client';
+import { useState, useEffect, useRef } from 'react';
 import {
-  ArrowDown,
-  ArrowUpRight,
-  ArrowRight,
-  GitBranch,
-  MapPin,
-  Moon,
   Sun,
+  Moon,
+  Mail,
+  MapPin,
+  Download,
+  Layers,
   Menu,
-  ShieldCheck,
-  Code2,
-  GraduationCap,
+  X,
   Pause,
   Play,
+  Leaf,
+  Snowflake,
+  Flower,
+  ChevronDown,
+  CalendarDays,
+  Copy,
+  Check,
+  Search,
+  GraduationCap,
+  CodeXml,
+  ScanEye,
+  Cpu,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
 import { MotionConfig, motion, useReducedMotion } from 'motion/react';
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from '@/components/ui/sheet';
-import { Magnetic } from '@/components/motion-primitives/magnetic';
-import { TextEffect } from '@/components/motion-primitives/text-effect';
-import { Spotlight } from '@/components/motion-primitives/spotlight';
-import { Tilt } from '@/components/motion-primitives/tilt';
-import { BorderTrail } from '@/components/motion-primitives/border-trail';
-import { TextLoop } from '@/components/motion-primitives/text-loop';
-import { RevealText } from '@/components/watermelon/reveal-text';
 import { MotionPausedContext } from '@/components/motion-preferences';
-import { Reveal, ScrollProgress } from '@/components/portfolio-motion';
-import { ShimmerLink } from '@/components/watermelon/shimmer-link';
-import {
-  WorkSection,
-  ExpertiseSection,
-  JourneySection,
-  AboutSection,
-  ContactSection,
-} from './portfolio-sections';
-import { SeasonPicker, useSeasonTheme } from './season-theme';
-import { profile } from './content';
+import { profile, experience, education, expertise } from './content';
+import { studies, cv } from './cases';
+import { seasons, useSeasonTheme, type Season } from './season-theme';
+import { Artwork, Signature } from './art';
 import { SeasonalBackground } from '@/components/seasonal-background';
+import { StudyPage } from './portfolio-sections';
 
-const navLinks = [
-  ['work', 'Work'],
+const seasonIcons = {
+  auto: CalendarDays,
+  winter: Snowflake,
+  autumn: Leaf,
+  summer: Sun,
+  spring: Flower,
+};
+const nav = [
+  ['top', 'Home'],
+  ['work', 'Projects'],
   ['journey', 'Experience'],
   ['expertise', 'Skills'],
-  ['about', 'Background'],
+  ['about', 'About'],
 ];
-
+const filters = [
+  'All',
+  'Application security',
+  'Threat intelligence',
+  'Detection',
+  'Privacy',
+];
+function Socials() {
+  return (
+    <div className="socials">
+      <a
+        aria-label="GitHub"
+        title="GitHub"
+        href={profile.github}
+        target="_blank"
+        rel="noreferrer"
+      >
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 .6a11.7 11.7 0 0 0-3.7 22.8c.58.1.8-.26.8-.56v-2.2c-3.26.7-3.95-1.38-3.95-1.38-.53-1.35-1.3-1.71-1.3-1.71-1.06-.73.08-.71.08-.71 1.18.08 1.8 1.21 1.8 1.21 1.04 1.79 2.73 1.27 3.4.97.1-.76.41-1.27.74-1.56-2.6-.3-5.33-1.3-5.33-5.79 0-1.28.46-2.32 1.21-3.14-.12-.3-.52-1.5.12-3.09 0 0 .98-.31 3.22 1.2A11.2 11.2 0 0 1 12 6.25c.99 0 1.98.13 2.91.39 2.23-1.51 3.22-1.2 3.22-1.2.64 1.59.24 2.79.12 3.09.76.82 1.21 1.86 1.21 3.14 0 4.49-2.74 5.49-5.34 5.78.42.36.79 1.08.79 2.18v3.2c0 .31.21.67.81.56A11.7 11.7 0 0 0 12 .6Z" />
+        </svg>
+      </a>
+      <a
+        aria-label="LinkedIn"
+        title="LinkedIn"
+        href={profile.linkedin}
+        target="_blank"
+        rel="noreferrer"
+      >
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path
+            d="M3 1h18a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2ZM5 10v9h3v-9Zm1.5-5.4a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6ZM10.2 10v9h3v-4.6c0-2.8 3.4-2.8 3.4 0V19h3v-5.5c0-4.7-4.8-4.6-6.4-2.5v-1Z"
+            fillRule="evenodd"
+          />
+        </svg>
+      </a>
+      <a
+        aria-label="Email Anmol"
+        title={profile.email}
+        href={'mailto:' + profile.email}
+      >
+        <Mail />
+      </a>
+    </div>
+  );
+}
+function Brand() {
+  return (
+    <a className="brand" href="#top">
+      <img src="/favicon.svg" alt="" width="35" height="35" />
+      Anmol Sharma
+    </a>
+  );
+}
+function CopyEmail() {
+  const [copied, setCopied] = useState(false);
+  return (
+    <button
+      className="icon"
+      aria-label={copied ? 'Copied' : 'Copy email address'}
+      title={copied ? 'Copied' : 'Copy email'}
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(profile.email);
+          setCopied(true);
+          setTimeout(() => setCopied(false), 2000);
+        } catch {
+          window.prompt('Copy email', profile.email);
+        }
+      }}
+    >
+      {copied ? <Check /> : <Copy />}
+    </button>
+  );
+}
 export default function Home() {
   const theme = useSeasonTheme();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [active, setActive] = useState('');
-  const [motionPaused, setMotionPaused] = useState(false);
-  const systemReduced = useReducedMotion();
-  const reduce = motionPaused || !!systemReduced;
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries)
-          if (entry.isIntersecting) setActive(entry.target.id);
-      },
-      { rootMargin: '-20% 0px -55% 0px' },
-    );
-    for (const [id] of navLinks) {
-      const section = document.getElementById(id);
-      if (section) observer.observe(section);
-    }
-    return () => observer.disconnect();
-  }, []);
-  function goTo(id: string) {
-    setMenuOpen(false);
-    // Wait for the menu's scroll lock to release before navigating.
-    window.setTimeout(() => {
-      const target = document.getElementById(id);
-      target?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
-      target?.setAttribute('tabindex', '-1');
-      target?.focus({ preventScroll: true });
-      history.pushState(null, '', '#' + id);
-    }, 220);
+  const SeasonIcon = seasonIcons[theme.season];
+  const systemReduced = !!useReducedMotion();
+  const [allowWeather, setAllowWeather] = useState(false);
+  const seasonTrigger = useRef<HTMLButtonElement>(null);
+  const [paused, setPaused] = useState(false),
+    reduce = systemReduced || paused;
+  const weatherPaused = paused || (systemReduced && !allowWeather);
+  const [menu, setMenu] = useState(false),
+    [settings, setSettings] = useState(false),
+    [active, setActive] = useState('top'),
+    [filter, setFilter] = useState('All'),
+    [hash, setHash] = useState(''),
+    [query, setQuery] = useState('');
+  const dlg = useRef<HTMLDialogElement>(null);
+  const lastScroll = useRef(0);
+  const study = studies.find((s) => hash === '#project/' + s.id);
+  function openSearch() {
+    setSettings(false);
+    setMenu(false);
+    setQuery('');
+    dlg.current?.showModal();
   }
+  useEffect(() => {
+    const sync = () => {
+      const h = location.hash;
+      if (!h.startsWith('#project/')) lastScroll.current = 0;
+      setHash(h);
+      setMenu(false);
+      setSettings(false);
+      dlg.current?.close();
+      if (h.startsWith('#project/')) {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        requestAnimationFrame(() =>
+          document.getElementById('case-title')?.focus({ preventScroll: true }),
+        );
+      } else if (h)
+        requestAnimationFrame(() =>
+          document.getElementById(h.slice(1))?.scrollIntoView(),
+        );
+    };
+    function key(e: KeyboardEvent) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openSearch();
+      }
+      if (e.key === 'Escape' && !document.querySelector('dialog[open]')) {
+        if (document.querySelector('header [aria-expanded=true]')) {
+          setMenu(false);
+          setSettings(false);
+        } else if (location.hash.startsWith('#project/'))
+          location.hash = 'work';
+      }
+    }
+    const close = (e: Event) => {
+      if (!(e.target as Element)?.closest?.('header')) {
+        setSettings(false);
+        setMenu(false);
+      }
+    };
+    try {
+      setPaused(localStorage.getItem('anmol-motion') === 'paused');
+    } catch {}
+    sync();
+    window.addEventListener('hashchange', sync);
+    document.addEventListener('keydown', key);
+    document.addEventListener('pointerdown', close);
+    return () => {
+      window.removeEventListener('hashchange', sync);
+      document.removeEventListener('keydown', key);
+      document.removeEventListener('pointerdown', close);
+    };
+  }, []);
+  useEffect(() => {
+    document.title = study
+      ? study.title + ' | Anmol Sharma'
+      : 'Anmol Sharma — Cybersecurity Researcher';
+    if (study) return;
+    const update = () => {
+      let id = 'top';
+      for (const [key] of [...nav, ['contact']]) {
+        if (
+          (document.getElementById(key)?.getBoundingClientRect().top ?? 999) <=
+          150
+        )
+          id = key;
+      }
+      setActive(id);
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, [study]);
+  function pause() {
+    try {
+      localStorage.setItem('anmol-motion', weatherPaused ? 'active' : 'paused');
+    } catch {}
+    setAllowWeather(systemReduced && weatherPaused);
+    setPaused(!weatherPaused);
+  }
+  const results = [
+    ...nav.map(([id, label]) => [id, label]),
+    ...studies.map((s) => ['project/' + s.id, s.title]),
+    ['contact', 'Contact'],
+  ].filter(([, label]) => label.toLowerCase().includes(query.toLowerCase()));
   return (
-    <MotionPausedContext.Provider value={motionPaused}>
-      <MotionConfig reducedMotion={motionPaused ? 'always' : 'user'}>
-        <div
-          className={theme.light ? 'portfolio light' : 'portfolio'}
-          style={theme.style}
-          data-season={theme.season}
-          data-motion={reduce ? 'paused' : 'running'}
-        >
-          <SeasonalBackground season={theme.season} />
-          <a className="skip-link" href="#main">
+    <MotionPausedContext.Provider value={reduce}>
+      <MotionConfig reducedMotion={reduce ? 'always' : 'never'}>
+        <div className={'site ' + (reduce ? 'still' : '')} style={theme.style}>
+          <SeasonalBackground season={theme.season} paused={weatherPaused} />
+          <a className="skip" href="#main">
             Skip to content
           </a>
-          <header className="site-header">
-            <ScrollProgress />
-            <div className="container nav-inner">
-              <a className="brand" href="#top" aria-label="Anmol Sharma home">
-                <span className="brand-symbol">
-                  as<span>.</span>
-                </span>
-                <span>
-                  Anmol Sharma<small>Cybersecurity + AI</small>
-                </span>
-              </a>
-              <nav aria-label="Main navigation">
-                {navLinks.map(([id, label]) => (
+          <header>
+            <div
+              className="shell bar"
+              onClick={(e) => {
+                if ((e.target as Element).closest('a')) {
+                  setMenu(false);
+                  setSettings(false);
+                  lastScroll.current = 0;
+                }
+              }}
+            >
+              <Brand />
+              <nav className={menu ? 'open' : ''} aria-label="Main">
+                {nav.map(([id, label]) => (
                   <a
                     key={id}
+                    aria-current={
+                      id === (study ? 'work' : active) ? 'location' : undefined
+                    }
                     href={'#' + id}
-                    aria-current={active === id ? 'location' : undefined}
                   >
                     {label}
-                    {active === id && (
-                      <motion.span
-                        layoutId="nav-active"
-                        className="nav-active"
-                        transition={{ duration: reduce ? 0 : 0.25 }}
-                      />
-                    )}
                   </a>
                 ))}
+                <a className="mob" href="#contact">
+                  Contact
+                </a>
               </nav>
-              <div className="nav-actions">
-                <div className="desktop-season">
-                  <SeasonPicker
-                    choice={theme.choice}
-                    choose={theme.choose}
-                    label={theme.palette.name}
-                  />
-                </div>
+              <div className="tools">
                 <button
-                  className="icon-button theme-button"
+                  aria-label="Search portfolio"
+                  className="icon finder"
+                  title="Search (Ctrl + K)"
+                  onClick={openSearch}
+                >
+                  <Search />
+                </button>
+                <button
+                  aria-label={
+                    theme.light ? 'Switch to dark mode' : 'Switch to light mode'
+                  }
+                  className="icon"
                   onClick={theme.toggleMode}
-                  aria-label={
-                    theme.light
-                      ? 'Switch to dark theme'
-                      : 'Switch to light theme'
-                  }
                 >
-                  {theme.light ? <Moon size={17} /> : <Sun size={17} />}
+                  {theme.light ? <Moon /> : <Sun />}
                 </button>
                 <button
-                  type="button"
-                  className="icon-button motion-button"
-                  disabled={!!systemReduced}
-                  onClick={() => setMotionPaused((value) => !value)}
-                  aria-pressed={reduce}
-                  aria-label={
-                    systemReduced
-                      ? 'Reduced motion is on'
-                      : motionPaused
-                        ? 'Resume animations'
-                        : 'Pause animations'
-                  }
-                  title={
-                    systemReduced
-                      ? 'Reduced motion is on'
-                      : motionPaused
-                        ? 'Resume animations'
-                        : 'Pause animations'
-                  }
+                  ref={seasonTrigger}
+                  aria-label={'Seasonal effects · ' + theme.palette.name}
+                  title={'Seasonal effects · ' + theme.palette.name}
+                  className="icon season-toggle"
+                  onClick={() => {
+                    setMenu(false);
+                    setSettings(!settings);
+                  }}
+                  aria-expanded={settings}
                 >
-                  {reduce ? <Play size={16} /> : <Pause size={16} />}
+                  <SeasonIcon />
+                  <span>{theme.palette.name}</span>
+                  <ChevronDown className="chevron" />
                 </button>
-                <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-                  <SheetTrigger
-                    className="icon-button mobile-menu-button"
-                    aria-label="Open navigation"
-                  >
-                    <Menu size={19} />
-                  </SheetTrigger>
-                  <SheetContent
-                    className={
-                      (theme.light ? 'light ' : 'dark ') + 'mobile-sheet'
-                    }
-                  >
-                    <SheetHeader>
-                      <SheetTitle>
-                        Anmol Sharma<span className="brand-dot">.</span>
-                      </SheetTitle>
-                      <SheetDescription>
-                        Security researcher & builder
-                      </SheetDescription>
-                    </SheetHeader>
-                    <nav className="mobile-nav" aria-label="Mobile navigation">
-                      {[...navLinks, ['contact', 'Get in touch']].map(
-                        ([id, label], index) => (
-                          <a
-                            key={id}
-                            href={'#' + id}
-                            onClick={(event) => {
-                              event.preventDefault();
-                              goTo(id);
-                            }}
-                          >
-                            <span>0{index + 1}</span>
-                            {label}
-                            <ArrowUpRight size={20} />
-                          </a>
-                        ),
-                      )}
-                    </nav>
-                    <div className="mobile-season">
-                      <span className="eyebrow">MAKE IT YOUR SEASON</span>
-                      <SeasonPicker
-                        choice={theme.choice}
-                        choose={theme.choose}
-                        label={theme.palette.name}
-                      />
-                    </div>
-                  </SheetContent>
-                </Sheet>
+                {settings && (
+                  <div className="pop">
+                    <strong>Seasonal effects</strong>
+                    {(
+                      ['auto', 'spring', 'summer', 'autumn', 'winter'] as (
+                        | Season
+                        | 'auto'
+                      )[]
+                    ).map((s) => {
+                      const Icon = seasonIcons[s];
+                      return (
+                        <button
+                          key={s}
+                          aria-pressed={theme.choice === s}
+                          onClick={() => {
+                            theme.choose(s);
+                            setSettings(false);
+                            seasonTrigger.current?.focus({
+                              preventScroll: true,
+                            });
+                          }}
+                        >
+                          <Icon size={18} />
+                          <span>
+                            {s === 'auto'
+                              ? 'Automatic · ' + seasons[theme.today].name
+                              : seasons[s].name}
+                          </span>
+                          {theme.choice === s && <Check size={16} />}
+                        </button>
+                      );
+                    })}
+                    <button onClick={pause}>
+                      {weatherPaused ? <Play size={16} /> : <Pause size={16} />}
+                      <span>
+                        {systemReduced
+                          ? weatherPaused
+                            ? 'Play seasonal effects'
+                            : 'Pause seasonal effects'
+                          : paused
+                            ? 'Play motion'
+                            : 'Pause motion'}
+                      </span>
+                    </button>
+                  </div>
+                )}
+                <a href="#contact" className="button small">
+                  <Mail />
+                  Contact
+                </a>
+                <button
+                  className="icon mob"
+                  aria-label="Navigation"
+                  aria-expanded={menu}
+                  onClick={() => {
+                    setSettings(false);
+                    setMenu(!menu);
+                  }}
+                >
+                  {menu ? <X /> : <Menu />}
+                </button>
               </div>
             </div>
           </header>
           <main id="main">
-            <section id="top" className="hero" aria-labelledby="hero-title">
-              <div className="container hero-layout">
-                <div className="hero-copy">
-                  <img
-                    className="mobile-avatar"
-                    src="/images/anmol-avatar.png"
-                    alt="Anmol Sharma GitHub avatar"
-                    width={52}
-                    height={52}
-                  />
-                  <div className="hero-date">
-                    <span className="greeting">
-                      <i />
-                      {theme.greeting}
-                    </span>
-                    <span className="date-text">{theme.dateLabel}</span>
-                    <span className="palette-badge">
-                      {theme.palette.name} palette
-                    </span>
-                  </div>
-                  <p className="hero-intro">
-                    <RevealText>Hi, I’m Anmol Sharma.</RevealText>
-                  </p>
-                  <h1 id="hero-title">
-                    <TextEffect
-                      as="span"
-                      per="word"
-                      preset="slide"
-                      className="hero-title-line"
-                    >
-                      I study how systems break.
-                    </TextEffect>
-                    <TextEffect
-                      as="span"
-                      per="word"
-                      preset="fade-in-blur"
-                      delay={0.2}
-                      className="hero-title-line gradient-text"
-                    >
-                      Then build smarter defenses.
-                    </TextEffect>
-                  </h1>
-                  <div className="research-focus">
-                    <span className="focus-label">Exploring</span>
-                    <TextLoop
-                      items={[
-                        'AI code security',
-                        'Malware behavior',
-                        'Threat intelligence',
-                      ]}
-                    />
-                  </div>
-                  <p className="hero-description">
-                    Security researcher exploring AI-generated code, malware
-                    behavior, and threat intelligence. Turning complex security
-                    questions into practical tools and clearer answers.
-                  </p>
-                  <div className="hero-buttons">
-                    <Magnetic intensity={0.14} range={100}>
-                      <ShimmerLink href="#work">
-                        See the work <ArrowRight size={17} />
-                      </ShimmerLink>
-                    </Magnetic>
-                    <a className="button-outline" href="#contact">
-                      Get in touch <ArrowUpRight size={16} />
-                    </a>
-                  </div>
-                  <div className="hero-socials">
-                    <span>
-                      <MapPin size={14} /> Kitchener–Waterloo, Canada
-                    </span>
-                    <span className="social-divider" />
-                    <a href={profile.github} target="_blank" rel="noreferrer">
-                      <GitBranch size={15} /> GitHub <ArrowUpRight size={13} />
-                    </a>
-                    <a href={profile.linkedin} target="_blank" rel="noreferrer">
-                      LinkedIn <ArrowUpRight size={13} />
-                    </a>
-                  </div>
-                </div>
-                <Tilt className="profile-tilt" rotationFactor={7}>
-                  <motion.aside
-                    className="profile-panel"
-                    initial={reduce ? false : { y: 18, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    transition={{ duration: 0.7, delay: 0.1 }}
-                    aria-label="Anmol Sharma research profile"
-                  >
-                    <BorderTrail />
-                    <Spotlight className="profile-spotlight" size={320} />
-                    <div className="profile-panel-top">
-                      <span className="eyebrow">RESEARCHER / BUILDER</span>
-                      <ArrowUpRight size={18} />
-                    </div>
-                    <div className="profile-identity">
-                      <div className="identity-ring">
-                        <span className="identity-monogram" aria-hidden="true">
-                          AS<span>.</span>
+            {study ? (
+              <StudyPage
+                key={study.id}
+                study={study}
+                back={() => {
+                  if (lastScroll.current) {
+                    const old = lastScroll.current;
+                    lastScroll.current = 0;
+                    history.replaceState(null, '', '#work');
+                    setHash('#work');
+                    requestAnimationFrame(() => {
+                      window.scrollTo({ top: old, behavior: 'instant' });
+                      document
+                        .getElementById('card-' + study.id)
+                        ?.focus({ preventScroll: true });
+                    });
+                  } else location.hash = 'work';
+                }}
+              />
+            ) : (
+              <>
+                <section id="top" className="intro">
+                  <div className="shell hero">
+                    <div className="copy">
+                      <div className="available">
+                        <i />
+                        Open to work
+                      </div>
+                      <h1>
+                        Anmol Sharma<span>.</span>
+                      </h1>
+                      <p className="title">Cybersecurity Researcher</p>
+                      <p className="bio">
+                        I study the security of AI-generated code, investigate
+                        threats and build tools for analysts. Previously at{' '}
+                        <b>eSentire Labs</b> and the <b>University of Guelph</b>
+                        .
+                      </p>
+                      <div className="actions">
+                        <a className="button primary" href="#work">
+                          <Layers />
+                          View projects
+                        </a>
+                        <a className="button" href={cv} download>
+                          <Download />
+                          Download résumé
+                        </a>
+                      </div>
+                      <div className="byline">
+                        <Socials />
+                        <span>
+                          <MapPin />
+                          Kitchener, Ontario
                         </span>
                       </div>
-                      <div className="identity-caption">
-                        <span className="status-dot" /> SECURITY × INTELLIGENCE
-                      </div>
                     </div>
-                    <div className="profile-name">
-                      <img
-                        src="/images/anmol-avatar.png"
-                        alt="Anmol’s GitHub avatar"
-                        width={44}
-                        height={44}
-                      />
+                    <Signature />
+                  </div>
+                </section>
+                <section id="work" className="shell block">
+                  <div className="sectionhead">
+                    <h2>
+                      Selected projects<span>.</span>
+                    </h2>
+                    <div className="filters" aria-label="Filter projects">
+                      {filters.map((f) => (
+                        <button
+                          aria-pressed={filter === f}
+                          key={f}
+                          onClick={() => setFilter(f)}
+                        >
+                          {filter === f && (
+                            <motion.span
+                              layoutId="selection"
+                              transition={{ duration: reduce ? 0 : 0.25 }}
+                            />
+                          )}
+                          <b>{f}</b>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="projects">
+                    {studies
+                      .filter((s) => filter === 'All' || s.category === filter)
+                      .map((s) => (
+                        <motion.a
+                          layout="position"
+                          initial={false}
+                          whileHover={reduce ? {} : { y: -5 }}
+                          transition={{ duration: 0.25 }}
+                          key={s.id}
+                          id={'card-' + s.id}
+                          href={'#project/' + s.id}
+                          className="project"
+                          onClick={() => {
+                            lastScroll.current = window.scrollY;
+                          }}
+                        >
+                          <Artwork id={s.id} />
+                          <div className="info">
+                            <small>{s.caption}</small>
+                            <h3>{s.title}</h3>
+                            <p>{s.summary}</p>
+                            <div className="tags">
+                              {s.tags.map((t) => (
+                                <span key={t}>{t}</span>
+                              ))}
+                            </div>
+                          </div>
+                        </motion.a>
+                      ))}
+                  </div>
+                </section>
+                <section id="journey" className="block shell ruled">
+                  <h2>
+                    Experience<span>.</span>
+                  </h2>
+                  {experience.map((job, i) => (
+                    <article key={job.role} className="job">
                       <div>
-                        <h2>Anmol Sharma</h2>
-                        <p>Security Researcher</p>
+                        <small>{job.date}</small>
+                        <h3>{job.role}</h3>
+                        <div className="firm">{job.organization}</div>
                       </div>
-                      <ShieldCheck size={23} />
-                    </div>
-                    <div className="profile-details">
-                      <span>
-                        <GraduationCap size={17} /> MSc, University of Guelph
-                      </span>
-                      <span>
-                        <Code2 size={17} /> AI code security & malware analysis
-                      </span>
-                    </div>
-                    <a className="profile-link" href="#about">
-                      A little more about me <ArrowRight size={15} />
-                    </a>
-                  </motion.aside>
-                </Tilt>
-              </div>
-              <div className="container hero-bottom">
-                <span>THINK LIKE AN ADVERSARY. BUILD FOR THE DEFENDER.</span>
-                <a href="#work">
-                  Explore below <ArrowDown size={14} />
-                </a>
-              </div>
-            </section>
-            <Reveal className="container metrics-strip">
-              <div>
-                <strong>40</strong>
-                <span>APT groups studied</span>
-              </div>
-              <div>
-                <strong>04</strong>
-                <span>Research & engineering projects</span>
-              </div>
-              <div>
-                <strong>
-                  MSc<span className="metric-dot">.</span>
-                </strong>
-                <span>Cybersecurity & Threat Intelligence</span>
-              </div>
-              <div>
-                <strong>AI + Security</strong>
-                <span>At the center of my work</span>
-              </div>
-            </Reveal>
-            <WorkSection light={theme.light} />
-            <JourneySection />
-            <ExpertiseSection />
-            <AboutSection />
-            <ContactSection />
+                      <div>
+                        <p>{job.description}</p>
+                        <a
+                          className="textlink"
+                          href={i ? profile.github : '#project/ai'}
+                        >
+                          {i ? 'GitHub profile' : 'Explore the research'}
+                        </a>
+                      </div>
+                    </article>
+                  ))}
+                </section>
+                <section id="expertise" className="block shell ruled">
+                  <h2>
+                    Technical skills<span>.</span>
+                  </h2>
+                  <div className="skills">
+                    {expertise.map((area, i) => {
+                      const Icon = [ScanEye, Cpu, CodeXml][i];
+                      return (
+                        <article key={area.id}>
+                          <Icon />
+                          <h3>{area.label}</h3>
+                          <p>{area.description}</p>
+                          <div className="tags">
+                            {area.groups
+                              .flatMap((g) => g.tools)
+                              .map((tool) => (
+                                <span key={tool}>{tool}</span>
+                              ))}
+                          </div>
+                          <a
+                            className="textlink"
+                            href={'#project/' + ['slidetrap', 'apt', 'ai'][i]}
+                          >
+                            View related project
+                          </a>
+                        </article>
+                      );
+                    })}
+                  </div>
+                </section>
+                <section id="about" className="block shell ruled about">
+                  <div>
+                    <h2>
+                      About me<span>.</span>
+                    </h2>
+                    <p>
+                      I’m Anmol, a cybersecurity researcher based in Kitchener,
+                      Ontario. I like investigating the gap between what a
+                      security tool reports and what actually happened.
+                    </p>
+                    <p>
+                      That question has taken me from comparing honeypot logs
+                      with files on a lab machine to reviewing warnings in
+                      AI-generated software. I’m looking for roles in security
+                      operations, application security and threat intelligence.
+                    </p>
+                  </div>
+                  <div>
+                    {education.map((ed) => (
+                      <article key={ed.date}>
+                        <GraduationCap />
+                        <div>
+                          <small>{ed.date}</small>
+                          <h3>{ed.title}</h3>
+                          <p>{ed.institution}</p>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                </section>
+              </>
+            )}
           </main>
-          <footer className="container footer">
-            <a className="brand" href="#top">
-              Anmol Sharma<span className="brand-dot">.</span>
-            </a>
-            <span>Research with purpose. Build with care.</span>
-            <a href="#top">
-              Back to top <ArrowUpRight size={14} />
-            </a>
+          <footer id="contact">
+            <div className="shell">
+              <div className="end">
+                <h2>
+                  Get in touch<span>.</span>
+                </h2>
+                <div>
+                  <a href={'mailto:' + profile.email}>{profile.email}</a>
+                  <CopyEmail />
+                </div>
+              </div>
+              <div className="foot">
+                <Brand />
+                <Socials />
+              </div>
+            </div>
           </footer>
+          <dialog
+            ref={dlg}
+            className="spot"
+            onClick={(e) => {
+              if (e.target === dlg.current) dlg.current.close();
+            }}
+          >
+            <div>
+              <label>
+                <Search />
+                <input
+                  autoFocus
+                  placeholder="Search projects and sections"
+                  aria-label="Search projects and sections"
+                  value={query}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && results[0]) {
+                      dlg.current?.close();
+                      location.hash = results[0][0];
+                    }
+                  }}
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+                <button
+                  className="icon"
+                  aria-label="Close search"
+                  onClick={() => dlg.current?.close()}
+                >
+                  <X />
+                </button>
+              </label>
+              {results.map(([id, name]) => (
+                <a
+                  key={id}
+                  onClick={() => dlg.current?.close()}
+                  href={'#' + id}
+                >
+                  {name}
+                </a>
+              ))}
+              {!results.length && <p>No matching projects or sections.</p>}
+            </div>
+          </dialog>
         </div>
       </MotionConfig>
     </MotionPausedContext.Provider>

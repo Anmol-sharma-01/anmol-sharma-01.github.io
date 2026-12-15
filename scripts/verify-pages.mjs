@@ -10,11 +10,11 @@ assert(
 );
 const html = readFileSync(join(root, 'index.html'), 'utf8');
 const canonical = html.match(/<link\b[^>]*rel="canonical"[^>]*href="([^"]+)"/);
-assert(canonical, 'GitHub Pages canonical URL is missing.');
+assert(canonical, 'Portfolio canonical URL is missing.');
 assert.equal(
   new URL(canonical[1]).href,
   'https://anmol-sharma-01.github.io/',
-  'Canonical URL must match the GitHub Pages site.',
+  'Canonical URL must match the portfolio site.',
 );
 for (const id of ['top', 'work', 'journey', 'expertise', 'about', 'contact'])
   assert(html.includes(`id="${id}"`), `Missing section #${id}`);

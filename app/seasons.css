@@ -1,90 +1,4 @@
-/* Each season changes the wallpaper and surfaces in both display modes. */
-:root[data-season='autumn'] {
-  --weather-background: #100d0b;
-  --weather-card: #191510;
-  --weather-secondary: #272018;
-  --weather-border: #362c22;
-  --weather-glow: #d8782a;
-  --weather-glow-second: #bd5c29;
-  --weather-ink: #f4f0eb;
-  --weather-muted: #b8afa6;
-}
-:root.light[data-season='autumn'] {
-  --weather-background: #fbf5ec;
-  --weather-card: #fffaf3;
-  --weather-secondary: #f0e4d4;
-  --weather-border: #e2d2bd;
-  --weather-ink: #30251c;
-  --weather-muted: #705d4c;
-}
-:root[data-season='winter'] {
-  --weather-background: #0a121e;
-  --weather-card: #111e2d;
-  --weather-secondary: #182a3b;
-  --weather-border: #253a4c;
-  --weather-glow: #70bde8;
-  --weather-glow-second: #9dacf4;
-  --weather-ink: #edf5fc;
-  --weather-muted: #adbfce;
-}
-:root.light[data-season='winter'] {
-  --weather-background: #eef6fc;
-  --weather-card: #f9fcff;
-  --weather-secondary: #deedf7;
-  --weather-border: #c4d9e9;
-  --weather-ink: #192d40;
-  --weather-muted: #526a7e;
-}
-:root[data-season='spring'] {
-  --weather-background: #0c1512;
-  --weather-card: #131f19;
-  --weather-secondary: #1c2e24;
-  --weather-border: #2b4033;
-  --weather-glow: #6cb992;
-  --weather-glow-second: #dca7bd;
-  --weather-ink: #edf4ef;
-  --weather-muted: #aec1b3;
-}
-:root.light[data-season='spring'] {
-  --weather-background: #f1f8f1;
-  --weather-card: #fcfef9;
-  --weather-secondary: #e3efdf;
-  --weather-border: #cbdcc8;
-  --weather-ink: #233a2b;
-  --weather-muted: #546e5b;
-}
-:root[data-season='summer'] {
-  --weather-background: #15120b;
-  --weather-card: #211c12;
-  --weather-secondary: #30291a;
-  --weather-border: #413722;
-  --weather-glow: #ecc15b;
-  --weather-glow-second: #ed9e55;
-  --weather-ink: #faf4e7;
-  --weather-muted: #c4b79c;
-}
-:root.light[data-season='summer'] {
-  --weather-background: #fff9e9;
-  --weather-card: #fffdf6;
-  --weather-secondary: #f5ebce;
-  --weather-border: #e5d7ad;
-  --weather-ink: #362b13;
-  --weather-muted: #766339;
-}
-.portfolio,
-.portfolio.light,
-.project-sheet,
-.mobile-sheet {
-  --background: var(--weather-background, #100d0b);
-  --card: var(--weather-card, #191510);
-  --secondary: var(--weather-secondary, #272018);
-  --border: var(--weather-border, #362c22);
-  --foreground: var(--weather-ink, #f4f0eb);
-  --muted-foreground: var(--weather-muted, #b8afa6);
-  --header: color-mix(in srgb, var(--background) 94%, transparent);
-}
-.portfolio {
-  position: relative;
+.site {
   isolation: isolate;
 }
 .seasonal-background {
@@ -95,228 +9,315 @@
   pointer-events: none;
   user-select: none;
   contain: strict;
-}
-.weather-atmosphere {
-  position: absolute;
-  inset: 0;
   background:
     radial-gradient(
-      ellipse at 96% 8%,
-      color-mix(in srgb, var(--weather-glow) 17%, transparent),
-      transparent 52%
+      ellipse at 93% 9%,
+      color-mix(in srgb, var(--sky) 14%, transparent),
+      transparent 57%
     ),
     radial-gradient(
-      ellipse at -12% 80%,
-      color-mix(in srgb, var(--weather-glow-second) 12%, transparent),
-      transparent 55%
+      ellipse at 2% 78%,
+      color-mix(in srgb, var(--sky) 8%, transparent),
+      transparent 46%
     );
 }
-.weather-horizon {
+.weather-symbols {
   position: absolute;
-  inset: 70% 0 0;
-  background: linear-gradient(
-    transparent,
-    color-mix(in srgb, var(--weather-glow) 6%, transparent)
-  );
 }
-.weather-winter .weather-horizon {
-  background: radial-gradient(ellipse at 50% 170%, #b7dafc1c, transparent 75%);
+.weather-winter {
+  --sky: #6abfff;
+  color: #ceedff;
+}
+.weather-autumn {
+  --sky: #fa852a;
+  color: #ff9237;
+}
+.weather-spring {
+  --sky: #ea97b8;
+  color: #ffb4ce;
+}
+.weather-summer {
+  --sky: #ffbc34;
+  color: #ffcf5d;
+}
+.light .weather-winter {
+  color: #2f7ab1;
+}
+.light .weather-autumn {
+  color: #ee7119;
+}
+.light .weather-spring {
+  color: #ef6795;
+}
+.light .weather-summer {
+  color: #da8207;
+}
+[data-season='autumn'] .intro,
+[data-season='summer'] .intro,
+[data-season='spring'] .intro {
+  background: radial-gradient(
+    ellipse 44% 85% at 76% 54%,
+    var(--tint),
+    transparent
+  );
 }
 .weather-particles {
   position: absolute;
   inset: 0;
-  /* Keep most of the weather in the margins, away from body copy. */
   mask-image: linear-gradient(
-    90deg,
-    #000 0%,
-    #000b 12%,
-    #0003 32%,
-    #0003 68%,
-    #000b 88%,
-    #000 100%
+    to right,
+    #000 4%,
+    #0007 12%,
+    #0005 31%,
+    #000b 49%,
+    #000 62%,
+    #0009 76%,
+    #000 95%
   );
 }
 .weather-particle {
   position: absolute;
-  top: -12vh;
-  left: var(--particle-x);
-  width: var(--particle-size);
-  height: var(--particle-size);
-  opacity: 0.52;
-  animation: weather-fall var(--particle-duration) linear var(--particle-delay)
-    infinite;
+  top: 0;
+  left: var(--x);
+  width: var(--size);
+  height: var(--size);
+  opacity: var(--alpha);
+  animation: descend var(--flight) linear var(--delay) infinite;
 }
-.weather-leaf {
-  width: 100%;
+.weather-particle > svg,
+.weather-particle > i {
   height: 100%;
-  color: #df9045;
-  fill: #df90454d;
-  animation: weather-flutter 5s ease-in-out var(--particle-delay) infinite
-    alternate;
-}
-.particle-variant-1 .weather-leaf {
-  color: #bf653c;
-  fill: #bf653c66;
-}
-.particle-variant-2 .weather-leaf {
-  color: #c6a14f;
-  fill: #c6a14f55;
-}
-.weather-speck {
+  width: 100%;
   display: block;
-  width: 100%;
-  height: 100%;
+  animation: drift var(--flutter) ease-in-out var(--delay) infinite alternate;
+}
+.weather-particle:is(.maple, .birch):nth-child(3n + 1) {
+  color: #fc6230;
+}
+.weather-particle:is(.maple, .birch):nth-child(3n + 2) {
+  color: #ffbb3c;
+}
+.weather-spring .weather-particle:nth-child(even) {
+  color: #ffdae9;
+}
+.weather-spring .weather-particle:nth-child(3n + 2) {
+  color: #ff87ac;
+}
+.light .weather-spring .weather-particle:nth-child(even) {
+  color: #fc92b9;
+}
+.weather-particle:is(.bloom, .maple, .flake) svg {
+  filter: drop-shadow(
+    0 0 4px color-mix(in srgb, currentColor 35%, transparent)
+  );
+}
+.weather-particle:is(.snow, .firefly) i {
   border-radius: 50%;
-  background: #d7edff;
-  box-shadow: 0 0 5px #d7edff33;
+  background: currentColor;
+  box-shadow: 0 0 6px currentColor;
 }
-.weather-snowflake {
-  width: 22px;
-  height: 22px;
-  color: #c9e4ff;
-  animation: weather-flutter 8s ease-in-out var(--particle-delay) infinite
-    alternate;
-}
-.light .weather-speck {
-  background: #5e8eaf;
-  box-shadow: none;
-}
-.light .weather-snowflake {
-  color: #6396b8;
-}
-.weather-winter .weather-particle {
-  opacity: 0.65;
-}
-.weather-petal {
-  display: block;
-  width: 64%;
-  height: 100%;
-  border-radius: 90% 12% 85% 18%;
-  background: linear-gradient(145deg, #f3c3d9, #ce89a8);
-  animation: weather-flutter 5s ease-in-out var(--particle-delay) infinite
-    alternate;
-}
-.particle-variant-1 .weather-petal {
-  background: linear-gradient(145deg, #f8e1ea, #e0b2c7);
-}
-.particle-variant-2 .weather-petal {
-  background: linear-gradient(145deg, #c1dda2, #84b98e);
+.weather-particle.flake svg {
+  animation-name: spin-snow;
 }
 .weather-summer .weather-particle {
-  width: 3px;
-  height: 3px;
-  top: 0;
-  opacity: 0.3;
-  animation-name: summer-mote;
+  animation-direction: reverse;
 }
-.weather-summer .weather-speck {
-  background: #efd499;
-  box-shadow: 0 0 8px #efd49944;
+.weather-particle.firefly i {
+  animation-name: twinkle;
+  background: #fff2b4;
+  box-shadow:
+    0 0 4px 1px currentColor,
+    0 0 13px 3px currentColor;
+}
+.light .weather-particle.firefly i {
+  background: #fbaf1b;
+}
+.weather-particle.butterfly svg {
+  animation: flap 1s ease-in-out var(--delay) infinite alternate;
 }
 .summer-sun {
   position: absolute;
-  top: clamp(95px, 16vh, 170px);
-  right: -28px;
-  width: clamp(120px, 16vw, 230px);
+  right: 1%;
+  top: clamp(94px, 12vh, 145px);
+  width: clamp(88px, 9vw, 150px);
   aspect-ratio: 1;
-  color: #f2c35f;
-  opacity: 0.65;
 }
-.sun-halo {
+.summer-sun i {
   position: absolute;
-  inset: -100%;
+  inset: 25%;
   border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    #f2c35f20,
-    #efb9470b 45%,
-    transparent 70%
+  background: radial-gradient(circle at 40% 36%, #fff6c9, #ffcb65 60%, #ff9325);
+  box-shadow:
+    0 0 20px #ffc45ba8,
+    0 0 65px 22px #ffad274d,
+    0 0 140px 63px #ffc85218;
+}
+.summer-sun:before {
+  content: '';
+  position: absolute;
+  inset: -33%;
+  background: repeating-conic-gradient(
+    #ffc75570 0deg 2deg,
+    transparent 3deg 12deg
   );
+  mask-image: radial-gradient(
+    circle,
+    transparent 20%,
+    black 24%,
+    transparent 64%
+  );
+  animation: solar 85s infinite linear;
 }
-.sun-rays {
-  width: 100%;
-  height: 100%;
-  animation: summer-orbit 90s linear infinite;
-}
-.sun-disc {
-  position: absolute;
-  inset: 28%;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ffe6a6, #edb75b);
-  box-shadow: 0 0 55px #e6b84c33;
-}
-.light .summer-sun {
-  opacity: 0.8;
-  color: #d8a031;
-}
+/* Freeze the current frame. Negative delays keep the motifs distributed when motion is off. */
 .seasonal-background[data-paused='true'] *,
-.seasonal-background[data-paused='true'] *::before,
-.seasonal-background[data-paused='true'] *::after {
-  animation-play-state: paused !important;
+.seasonal-background[data-paused='true'] *::before {
+  animation-play-state: paused;
 }
-/* Seasonal wallpaper replaces the old generic hero dots and glow. */
-.hero-aurora,
-.ambient-points {
-  display: none;
-}
-@keyframes weather-fall {
+@keyframes descend {
   0% {
-    transform: translate3d(0, -6vh, 0) rotate(var(--particle-rotation));
+    transform: translate3d(0, -7vh, 0) rotate(var(--turn));
   }
-  50% {
-    transform: translate3d(calc(var(--particle-drift) * -0.5), 55vh, 0)
-      rotate(calc(var(--particle-rotation) + 90deg));
+  25% {
+    transform: translate3d(var(--wind), 22vh, 0)
+      rotate(calc(var(--turn) + 42deg));
+  }
+  62% {
+    transform: translate3d(calc(var(--wind) * -0.65), 64vh, 0)
+      rotate(calc(var(--turn) + 117deg));
   }
   100% {
-    transform: translate3d(var(--particle-drift), 120vh, 0)
-      rotate(calc(var(--particle-rotation) + 210deg));
+    transform: translate3d(var(--wind), 108vh, 0)
+      rotate(calc(var(--turn) + 228deg));
   }
 }
-@keyframes weather-flutter {
+@keyframes drift {
   from {
-    transform: rotate(-20deg) scaleX(0.75);
+    transform: rotate(-30deg) scaleX(0.5);
   }
   to {
-    transform: rotate(30deg) scaleX(1);
+    transform: rotate(35deg) scaleX(1);
   }
 }
-@keyframes summer-mote {
-  from {
-    transform: translate3d(0, 105vh, 0);
-    opacity: 0;
-  }
-  15%,
-  80% {
-    opacity: 0.4;
-  }
+@keyframes spin-snow {
   to {
-    transform: translate3d(var(--particle-drift), -5vh, 0);
-    opacity: 0;
+    transform: rotate(70deg);
   }
 }
-@keyframes summer-orbit {
+@keyframes twinkle {
+  0% {
+    opacity: 0.25;
+    transform: scale(0.5);
+  }
+  70%,
+  100% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+@keyframes flap {
+  0%,
+  65% {
+    transform: scaleX(0.4);
+  }
+  30%,
+  100% {
+    transform: scaleX(1);
+  }
+}
+@keyframes solar {
   to {
     transform: rotate(360deg);
   }
 }
-@media (max-width: 760px) {
-  .weather-particle:nth-child(n + 17) {
+.icon.season-toggle {
+  width: auto;
+  gap: 7px;
+  padding: 0 10px;
+  font-size: 0.9rem;
+  color: var(--accent);
+  background: var(--tint);
+  border-radius: 9px;
+  margin-left: 6px;
+}
+.icon.season-toggle .chevron {
+  width: 14px;
+  height: 14px;
+}
+.season-toggle[aria-expanded='true'] .chevron {
+  transform: rotate(180deg);
+}
+.tools .pop {
+  width: 246px;
+  max-height: calc(100dvh - 84px);
+  overflow: auto;
+}
+.pop button {
+  gap: 10px;
+  min-height: 44px;
+}
+.pop button span {
+  flex: 1;
+}
+.pop button[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--tint);
+}
+.pop button[aria-pressed='false'] svg:first-child {
+  color: var(--dim);
+}
+@media (max-width: 1199px) {
+  .icon.season-toggle span {
     display: none;
   }
+}
+@media (max-width: 760px) {
+  .weather-particle:nth-child(n + 21) {
+    display: none;
+  }
+  .weather-winter .weather-particle:nth-child(-n + 49),
+  .weather-summer .weather-particle:nth-child(-n + 32) {
+    display: block;
+  }
+  .weather-particles {
+    mask-image: linear-gradient(
+      to right,
+      #000 3%,
+      #0007 15%,
+      #0006 52%,
+      #0009 81%,
+      #000 96%
+    );
+  }
   .summer-sun {
-    right: -18px;
-    top: 105px;
-    width: 145px;
-    opacity: 0.4;
+    width: 78px;
+    top: 80px;
+    right: 4%;
+  }
+  .tools .icon.season-toggle {
+    margin: 0 3px;
+    gap: 3px;
+    padding: 0 7px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .seasonal-background * {
-    animation-play-state: paused !important;
+@media (max-width: 370px) {
+  .tools .icon.season-toggle .chevron {
+    display: none;
   }
 }
 @media print {
   .seasonal-background {
     display: none;
   }
+}
+/* Keep type crisp as the weather passes behind it, especially on phones. */
+.copy .bio,
+.copy h1,
+.byline,
+.about p,
+.job p,
+.skills p,
+.read > p {
+  text-shadow:
+    0 0 3px var(--bg),
+    0 0 8px var(--bg);
 }

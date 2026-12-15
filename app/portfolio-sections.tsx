@@ -1,517 +1,503 @@
-﻿'use client';
-
-import { useState } from 'react';
+'use client';
+import { useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import { useReducedEffects } from '@/components/motion-preferences';
-import { Tilt } from '@/components/motion-primitives/tilt';
-import { Reveal } from '@/components/portfolio-motion';
-import { Spotlight } from '@/components/motion-primitives/spotlight';
-import { Magnetic } from '@/components/motion-primitives/magnetic';
-import { ShimmerLink } from '@/components/watermelon/shimmer-link';
-import { CopyConfirm } from '@/components/watermelon/copy-confirm';
-import { FluidTabLabel } from '@/components/watermelon/fluid-tab-label';
 import {
-  ArrowUpRight,
-  ArrowRight,
+  FileText,
+  ExternalLink,
+  Layers,
+  ZoomIn,
+  X,
+  Link2,
   Check,
-  ShieldCheck,
-  FileCode2,
-  Fingerprint,
-  Network,
-  Code2,
-  GraduationCap,
-  MapPin,
-  Mail,
 } from 'lucide-react';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from '@/components/ui/sheet';
-import { education, experience, expertise, profile, projects } from './content';
+import { type Study, studies } from './cases';
+import { Artwork } from './art';
+import { Review, Trend } from './lab';
 
-function ProjectDiagram({ id }: { id: string }) {
-  if (id === 'apt')
-    return (
-      <div
-        className="project-visual apt-visual"
-        aria-label="APT research pipeline from payload to OpCodes to classification"
-      >
-        <div className="visual-topline">
-          <span>APT / CLASSIFICATION PIPELINE</span>
-          <span>01</span>
-        </div>
-        <div className="pipeline">
-          <div>
-            <FileCode2 />
-            <span>Payload</span>
-          </div>
-          <ArrowRight className="pipeline-arrow" />
-          <div>
-            <Code2 />
-            <span>OpCodes</span>
-          </div>
-          <ArrowRight className="pipeline-arrow" />
-          <div className="pipeline-result">
-            <Fingerprint />
-            <span>Attribution</span>
-          </div>
-        </div>
-        <div className="visual-bottomline">
-          <span>40 APT groups studied</span>
-          <span>SVM · KNN · DL</span>
-        </div>
-      </div>
-    );
-  if (id === 'toolkit')
-    return (
-      <div className="project-visual toolkit-visual">
-        <div className="visual-topline">
-          <span>CLIENT DATA / LIFECYCLE</span>
-          <ShieldCheck size={16} />
-        </div>
-        <div className="lifecycle">
-          <span>
-            <Check size={15} /> Collect
-          </span>
-          <span>
-            <Check size={15} /> Store
-          </span>
-          <span>
-            <Check size={15} /> Transfer
-          </span>
-          <span>
-            <Check size={15} /> Dispose
-          </span>
-        </div>
-        <div className="visual-bottomline">
-          <span>Practical protection, end to end</span>
-          <span>PIPEDA</span>
-        </div>
-      </div>
-    );
-  if (id === 'honeypot')
-    return (
-      <div className="project-visual honeypot-visual">
-        <div className="visual-topline">
-          <span>HONEYPOT / OBSERVATION WORKFLOW</span>
-          <Network size={16} />
-        </div>
-        <div className="pipeline">
-          <div>
-            <Network />
-            <span>Conpot</span>
-          </div>
-          <ArrowRight className="pipeline-arrow" />
-          <div>
-            <Fingerprint />
-            <span>Behavior</span>
-          </div>
-          <ArrowRight className="pipeline-arrow" />
-          <div className="pipeline-result">
-            <ShieldCheck />
-            <span>Detection</span>
-          </div>
-        </div>
-        <div className="visual-bottomline">
-          <span>Observe → extract → map</span>
-          <span>IOC / TTP</span>
-        </div>
-      </div>
-    );
+function Selectors({
+  items,
+  index,
+  pick,
+}: {
+  items: string[];
+  index: number;
+  pick: (n: number) => void;
+}) {
   return (
-    <div className="project-visual osint-visual">
-      <div className="visual-topline">
-        <span>OSINT / INTELLIGENCE WORKFLOW</span>
-        <Code2 size={16} />
+    <div className="selectors">
+      {items.map((label, i) => (
+        <button key={label} aria-pressed={index === i} onClick={() => pick(i)}>
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+}
+const osMetrics = [
+  'Ease of use',
+  'Data sources',
+  'Accuracy',
+  'Customization',
+  'Performance',
+  'Ethical compliance',
+];
+const osScores = [
+  [8, 7, 9, 8, 7, 9],
+  [9, 6, 7, 6, 9, 8],
+  [7, 10, 9, 9, 6, 9],
+];
+const osText = [
+  'Maltego made the chain of relationships visible, especially when explaining how the domain, hosting and certificate records fit together.',
+  'Shodan was fastest to use for a quick infrastructure check. The results needed additional context before we could draw conclusions about ownership.',
+  'SpiderFoot brought together the broadest set of sources. That breadth meant more records to review and a slower result.',
+];
+function Phishing() {
+  const [tool, setTool] = useState(0);
+  return (
+    <>
+      <div className="panel">
+        <h3>Tracing the redirect</h3>
+        <Steps
+          data={[
+            [
+              'Email',
+              'The message pointed to a familiar presentation service. The link alone did not tell us where a user would end up.',
+            ],
+            [
+              'Google Slides',
+              'The presentation contained a sign-in button. Its destination led away from the original service.',
+            ],
+            [
+              'Outlook imitation',
+              'A Weebly-hosted page asked for Microsoft credentials. The mismatch between the brand and the destination was the clearest clue.',
+            ],
+            [
+              'Analyst decision',
+              'Preserve the message and flag the specific destination. A shared hosting provider is too broad a basis for attribution.',
+            ],
+          ]}
+        />
       </div>
-      <div
-        className="code-snippet"
-        aria-label="Workflow: collect threat feeds, normalize intelligence, enrich indicators"
-      >
-        <p>
-          <span>01</span>
-          <b>collect</b>(threat_feeds)
-        </p>
-        <p>
-          <span>02</span>
-          <b>normalize</b>(intelligence)
-        </p>
-        <p>
-          <span>03</span>
-          <b>enrich</b>(indicators)
-        </p>
+      <div className="panel">
+        <h3>OSINT tool comparison</h3>
+        <Selectors
+          items={['Maltego', 'Shodan', 'SpiderFoot']}
+          index={tool}
+          pick={setTool}
+        />
+        <div className="bars">
+          {osMetrics.map((label, i) => (
+            <div key={label}>
+              <span>{label}</span>
+              <i>
+                <b style={{ width: osScores[tool][i] * 10 + '%' }} />
+              </i>
+              <strong>{osScores[tool][i]}/10</strong>
+            </div>
+          ))}
+        </div>
+        <p aria-live="polite">{osText[tool]}</p>
+        <small>
+          Team ratings from Figure 10 of our report. Accuracy is a qualitative
+          assessment, not a measured detection rate.
+        </small>
       </div>
-      <div className="visual-bottomline">
-        <span>Raw feeds → structured intelligence</span>
-        <span>PYTHON</span>
+    </>
+  );
+}
+function Steps({ data }: { data: string[][] }) {
+  const [n, pick] = useState(0);
+  return (
+    <>
+      <Selectors items={data.map((x) => x[0])} index={n} pick={pick} />
+      <p aria-live="polite">{data[n][1]}</p>
+    </>
+  );
+}
+const evidence = [
+  [
+    'log_malware',
+    'Service log',
+    'Conpot logged service initialization. This excerpt contains no ransomware alert.',
+  ],
+  [
+    'usage',
+    'Process activity',
+    'The process list shows CPU and memory use at one moment in the lab.',
+  ],
+  [
+    'newfile',
+    'Host artifacts',
+    'The directory listing includes RyukReadMe.html and files with the .RYK extension.',
+  ],
+  [
+    'file_creation',
+    'File metadata',
+    'The ransom note was 627 bytes. Its last modification time was 21:57:19 UTC on November 24, 2024.',
+  ],
+  [
+    'netstat',
+    'Network snapshot',
+    'The socket list shows listening services and local connections. It does not establish an external compromise.',
+  ],
+];
+function Honeypots() {
+  const [n, choose] = useState(0),
+    [idx, pick] = useState(0);
+  const dlg = useRef<HTMLDialogElement>(null);
+  const ratings = [
+    ['High', 'High', 'Moderate', 'High', 'High'],
+    ['Moderate', 'High', 'Moderate', 'Minimal', 'High'],
+    ['Poor', 'Minimal', 'High', 'Minimal', 'Minimal'],
+  ];
+  const current = evidence[idx];
+  const image = '/research/conpot_' + current[0] + '.webp';
+  return (
+    <>
+      <div className="panel">
+        <h3>What the honeypots recorded</h3>
+        <Selectors
+          items={['Dionaea', 'Kippo', 'Conpot']}
+          index={n}
+          pick={choose}
+        />
+        <dl className="ratings">
+          {[
+            'Detection capability',
+            'Log completeness',
+            'Ease of setup',
+            'Resource usage',
+            'Data storage',
+          ].map((item, i) => (
+            <div key={item}>
+              <dt>{item}</dt>
+              <dd>{ratings[n][i]}</dd>
+            </div>
+          ))}
+        </dl>
+        <p aria-live="polite">
+          {
+            [
+              'The network logs were the most detailed. Peak CPU usage reached 74.7% in the lab.',
+              'Session transcripts gave us context about SSH activity with little overhead.',
+              'The industrial service logs missed the file activity visible on the host.',
+            ][n]
+          }
+        </p>
+        <small>
+          Qualitative ratings from our lab report, page 8. Higher resource usage
+          means greater overhead.
+        </small>
+      </div>
+      <div className="panel">
+        <h3>Conpot evidence gallery</h3>
+        <Selectors items={evidence.map((e) => e[1])} index={idx} pick={pick} />
+        <button
+          className="evidence"
+          aria-label={'Enlarge ' + current[1]}
+          onClick={() => dlg.current?.showModal()}
+        >
+          <img src={image} alt={current[1]} />
+          <ZoomIn />
+        </button>
+        <p aria-live="polite">{current[2]}</p>
+        <dialog className="zoom" ref={dlg} aria-label="Lab evidence">
+          <div>
+            <h3>{current[1]}</h3>
+            <button
+              className="icon"
+              aria-label="Close screenshot"
+              onClick={() => dlg.current?.close()}
+            >
+              <X />
+            </button>
+          </div>
+          <figure>
+            <img src={image} alt={current[2]} />
+          </figure>
+          <p>{current[2]}</p>
+        </dialog>
+      </div>
+    </>
+  );
+}
+const axes = [
+  'Compliance leadership',
+  'Transparency tools',
+  'Industry compliance',
+  'User empowerment',
+  'Privacy automation',
+  'Scalability',
+  'Ethical AI',
+  'Security',
+  'Data sovereignty',
+];
+const providers = ['AWS', 'Azure', 'Google Cloud', 'IBM Cloud'];
+// Visual transcription of the original nine-axis plot (Figure 9).
+const psi = [
+  [8, 7, 7, 7, 8, 9, 6, 9, 8],
+  [9, 8, 8, 9, 9, 8, 9, 8, 8],
+  [8, 10, 7, 9, 8, 9, 8, 9, 8],
+  [9, 7, 9, 8, 8, 9, 8, 9, 9],
+];
+const pt = (v: number, i: number) => [
+  v * 13 * Math.cos((i * 2 * Math.PI) / 9),
+  -v * 13 * Math.sin((i * 2 * Math.PI) / 9),
+];
+const polygon = (row: number[]) =>
+  row.map((n, i) => pt(n, i).join(',')).join(' ');
+function Privacy() {
+  const [n, pick] = useState(0);
+  return (
+    <div className="panel">
+      <h3>Privacy Strength Index</h3>
+      <Selectors items={providers} index={n} pick={pick} />
+      <div className="radar">
+        <svg
+          viewBox="-165 -165 330 330"
+          role="img"
+          aria-label={providers[n] + ' privacy ratings out of 10'}
+        >
+          {[2, 4, 6, 8, 10].map((r) => (
+            <polygon
+              key={r}
+              points={polygon(axes.map(() => r))}
+              fill="none"
+              stroke="var(--border)"
+            />
+          ))}
+          {axes.map((name, i) => (
+            <g key={name}>
+              <line
+                x2={pt(10, i)[0]}
+                y2={pt(10, i)[1]}
+                stroke="var(--border)"
+              />
+              <text
+                x={pt(11.5, i)[0]}
+                y={pt(11.5, i)[1] + 5}
+                textAnchor="middle"
+                fontSize="14"
+                fill="var(--muted)"
+              >
+                {i + 1}
+              </text>
+            </g>
+          ))}
+          <motion.polygon
+            fill="var(--tint)"
+            stroke="var(--primary)"
+            strokeWidth={2}
+            animate={{ points: polygon(psi[n]) }}
+            initial={false}
+            points={polygon(psi[n])}
+          />
+          {psi[n].map((v, i) => (
+            <circle
+              key={i}
+              cx={pt(v, i)[0]}
+              cy={pt(v, i)[1]}
+              r={4}
+              fill="var(--second)"
+            />
+          ))}
+        </svg>
+        <ol aria-live="polite">
+          {axes.map((a, i) => (
+            <li key={a}>
+              {a}
+              <strong>{psi[n][i]}/10</strong>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <small>
+        Approximate ratings read from the original chart. The research paper
+        includes all four providers on the same axes.
+      </small>
+      <Trend provider={n} />
+      <div className="trend">
+        <h3>Industry examples</h3>
+        <Steps
+          data={[
+            [
+              'Healthcare',
+              'The healthcare case examined how access roles can limit who sees patient records during collaboration.',
+            ],
+            [
+              'Finance',
+              'The finance example focused on audit trails and accountability when teams share sensitive records.',
+            ],
+            [
+              'Government',
+              'The government case explored access requirements and encryption for sensitive information.',
+            ],
+            [
+              'Retail',
+              'The retail example examined how anonymization and encryption can limit exposure of customer information in analytics.',
+            ],
+            [
+              'Energy',
+              'The energy case focused on monitoring and encryption during real-time data processing.',
+            ],
+          ]}
+        />
       </div>
     </div>
   );
 }
-
-type Project = (typeof projects)[number];
-const filters = [
-  { id: 'all', label: 'All projects', matches: (_project: Project) => true },
-  {
-    id: 'ai',
-    label: 'AI & machine learning',
-    matches: (project: Project) => project.id === 'apt',
+const other: Record<string, { title: string; items: string[][] }> = {
+  ai: {
+    title: 'Research workflow',
+    items: [
+      [
+        'Repository context',
+        'The unit of review was the project. I considered how the generated code fit into the surrounding files and dependencies.',
+      ],
+      [
+        'Tool evaluation',
+        'I evaluated CodeQL and Snyk as part of a repeatable review process and compared the types of warnings that each produced.',
+      ],
+      [
+        'Classification',
+        'I mapped findings to CWE and OWASP Top 10 categories, then considered how the behavior related to MITRE ATT&CK.',
+      ],
+      [
+        'Analyst review',
+        'I contributed to a dashboard and documented the review steps so the research team could check results consistently.',
+      ],
+    ],
   },
-  {
-    id: 'security',
-    label: 'Cybersecurity',
-    matches: (project: Project) => project.id !== 'apt',
+  apt: {
+    title: 'From samples to model comparison',
+    items: [
+      [
+        'Research scope',
+        'The research covered 40 APT groups. That number describes the groups studied, not a count of successful attributions.',
+      ],
+      [
+        'Features',
+        'We represented samples through patterns of operation codes, which describe the operations performed by machine instructions.',
+      ],
+      [
+        'Models',
+        'The evaluation included support vector machines, k-nearest neighbors, decision trees and deep learning. The repository contains the project submissions.',
+      ],
+    ],
   },
-];
-
-function ProjectCard({ project, light }: { project: Project; light: boolean }) {
-  const reduce = useReducedEffects();
+  toolkit: {
+    title: 'Inside the toolkit',
+    items: [
+      [
+        'Collection',
+        'The opening checklist helps staff identify the client records they need and the approved method of receiving them.',
+      ],
+      [
+        'Handling',
+        'The data handling guide covers access, storage, transmission and disposal across the life of a client file.',
+      ],
+      [
+        'Phishing',
+        'The credential protection guide helps staff assess unusual requests and recognize attempts to impersonate clients.',
+      ],
+      [
+        'Incidents',
+        'The response material helps teams organize their initial actions and reporting when they suspect a ransomware incident.',
+      ],
+    ],
+  },
+};
+export function StudyPage({
+  study: s,
+  back,
+}: {
+  study: Study;
+  back: () => void;
+}) {
+  const [copied, setCopied] = useState(false);
+  const next = studies[(studies.indexOf(s) + 1) % studies.length];
   return (
-    <Tilt className="project-tilt">
-      <motion.article
-        className={'project-card project-' + project.id}
-        layout
-        initial={reduce ? false : { opacity: 0, y: 16 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.1 }}
-        transition={{ duration: reduce ? 0 : 0.4 }}
-      >
-        <Spotlight size={260} className="card-spotlight" />
-        <ProjectDiagram id={project.id} />
-        <div className="project-body">
-          <span className="project-category">{project.category}</span>
-          <h3>{project.name}</h3>
-          <p>{project.description}</p>
+    <article className="case shell">
+      <div className="controls">
+        <button className="textlink" onClick={back}>
+          <Layers />
+          Back to projects
+        </button>
+        <button
+          className="textlink"
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(location.href);
+              setCopied(true);
+              setTimeout(() => setCopied(false), 1700);
+            } catch {
+              window.prompt('Project URL', location.href);
+            }
+          }}
+        >
+          {copied ? <Check /> : <Link2 />}
+          {copied ? 'Link copied' : 'Copy link'}
+        </button>
+      </div>
+      <div className="mast">
+        <div>
+          <small>{s.context}</small>
+          <h1 id="case-title" tabIndex={-1}>
+            {s.title}
+            <span>.</span>
+          </h1>
           <div className="tags">
-            {project.tags.map((tag) => (
-              <span key={tag}>{tag}</span>
-            ))}
-          </div>
-          <div className="project-footer">
-            <span className="project-number">RESEARCH / {project.number}</span>
-            <Sheet>
-              <SheetTrigger className="project-open">
-                View project <ArrowUpRight size={17} />
-              </SheetTrigger>
-              <SheetContent
-                className={(light ? 'light ' : 'dark ') + 'project-sheet'}
-              >
-                <SheetHeader>
-                  <span className="eyebrow section-number">
-                    RESEARCH / {project.number}
-                  </span>
-                  <SheetTitle>{project.name}</SheetTitle>
-                  <SheetDescription>{project.overview}</SheetDescription>
-                </SheetHeader>
-                <div className="sheet-body">
-                  <h3>Inside the project</h3>
-                  <ul>
-                    {project.details.map((detail) => (
-                      <li key={detail}>
-                        <ArrowRight size={16} />
-                        <span>{detail}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="tags">
-                    {project.tags.map((tag) => (
-                      <span key={tag}>{tag}</span>
-                    ))}
-                  </div>
-                  <ShimmerLink
-                    href={project.url}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {project.linkLabel} <ArrowUpRight size={17} />
-                  </ShimmerLink>
-                </div>
-              </SheetContent>
-            </Sheet>
-          </div>
-        </div>
-      </motion.article>
-    </Tilt>
-  );
-}
-
-export function WorkSection({ light }: { light: boolean }) {
-  const [filter, setFilter] = useState('all');
-  return (
-    <section id="work" className="section container">
-      <span className="eyebrow section-number">01 / SELECTED WORK</span>
-      <div className="section-heading-row">
-        <div>
-          <h2 className="section-title">
-            Built to understand.
-            <br />
-            <em>Designed to defend.</em>
-          </h2>
-          <p className="section-description">
-            A selection of research and hands-on projects across security,
-            intelligence, and machine learning.
-          </p>
-        </div>
-        <a
-          className="button-text section-heading-link"
-          href={profile.github}
-          target="_blank"
-          rel="noreferrer"
-        >
-          Explore GitHub <ArrowUpRight size={17} />
-        </a>
-      </div>
-      <Tabs
-        value={filter}
-        onValueChange={(value) => setFilter(String(value))}
-        className="work-tabs"
-      >
-        <TabsList aria-label="Filter projects" className="project-filter-list">
-          {filters.map((item) => (
-            <TabsTrigger
-              key={item.id}
-              value={item.id}
-              className="project-filter"
-            >
-              <FluidTabLabel
-                active={filter === item.id}
-                group="project-filter-pill"
-              >
-                {item.label}{' '}
-                <span className="filter-count">
-                  {projects.filter(item.matches).length}
-                </span>
-              </FluidTabLabel>
-            </TabsTrigger>
-          ))}
-        </TabsList>
-        {filters.map((item) => (
-          <TabsContent key={item.id} value={item.id}>
-            <motion.div layout className="project-grid">
-              {projects.filter(item.matches).map((project) => (
-                <ProjectCard key={project.id} project={project} light={light} />
-              ))}
-            </motion.div>
-          </TabsContent>
-        ))}
-      </Tabs>
-    </section>
-  );
-}
-
-export function ExpertiseSection() {
-  const [activeSkill, setActiveSkill] = useState('security');
-  return (
-    <section id="expertise" className="section container">
-      <span className="eyebrow section-number">03 / SKILLS & TOOLS</span>
-      <h2 className="section-title">
-        The tools behind <em>the work.</em>
-      </h2>
-      <Tabs
-        value={activeSkill}
-        onValueChange={(value) => setActiveSkill(String(value))}
-        className="expertise-tabs"
-      >
-        <TabsList
-          aria-label="Areas of expertise"
-          className="expertise-tab-list"
-        >
-          {expertise.map((area) => (
-            <TabsTrigger
-              key={area.id}
-              value={area.id}
-              className="expertise-tab"
-            >
-              <FluidTabLabel
-                active={activeSkill === area.id}
-                group="expertise-pill"
-              >
-                {area.label}
-              </FluidTabLabel>
-            </TabsTrigger>
-          ))}
-        </TabsList>
-        {expertise.map((area) => (
-          <TabsContent
-            key={area.id}
-            value={area.id}
-            className="expertise-content"
-          >
-            <Reveal className="expertise-summary">
-              <span className="expertise-icon">
-                {area.id === 'security' ? (
-                  <ShieldCheck size={26} />
-                ) : area.id === 'ml' ? (
-                  <Network size={26} />
-                ) : (
-                  <Code2 size={26} />
-                )}
-              </span>
-              <h3>{area.title}</h3>
-              <p>{area.description}</p>
-            </Reveal>
-            <div className="skill-groups">
-              {area.groups.map((group, index) => (
-                <Reveal key={group.label} delay={index * 0.08}>
-                  <h4 className="eyebrow">{group.label}</h4>
-                  <div className="skill-tags">
-                    {group.tools.map((tool) => (
-                      <span key={tool}>{tool}</span>
-                    ))}
-                  </div>
-                </Reveal>
-              ))}
-            </div>
-          </TabsContent>
-        ))}
-      </Tabs>
-    </section>
-  );
-}
-
-export function JourneySection() {
-  return (
-    <section id="journey" className="section container">
-      <span className="eyebrow section-number">
-        02 / EXPERIENCE & EDUCATION
-      </span>
-      <h2 className="section-title">
-        Learning. Building. <em>Defending.</em>
-      </h2>
-      <div className="journey-layout">
-        <div>
-          <h3 className="journey-column-label">EXPERIENCE</h3>
-          <div className="timeline">
-            {experience.map((entry, index) => (
-              <Reveal key={entry.role} delay={index * 0.1}>
-                <article className="timeline-entry">
-                  <span
-                    className={'timeline-dot ' + (!index ? 'accent-dot' : '')}
-                  />
-                  <span className="entry-date">{entry.date}</span>
-                  <h4>{entry.role}</h4>
-                  <span className="entry-organization">
-                    {entry.organization}
-                  </span>
-                  <p>{entry.description}</p>
-                  <div className="tags">
-                    {entry.tags.map((tag) => (
-                      <span key={tag}>{tag}</span>
-                    ))}
-                  </div>
-                </article>
-              </Reveal>
+            {s.tags.map((t) => (
+              <span key={t}>{t}</span>
             ))}
           </div>
         </div>
-        <div className="education-column">
-          <h3 className="journey-column-label">EDUCATION</h3>
-          {education.map((entry, index) => (
-            <Reveal key={entry.title} delay={index * 0.1}>
-              <article className="education-card">
-                <div className="education-top">
-                  <GraduationCap size={21} />
-                  <span className="entry-date">{entry.date}</span>
-                </div>
-                <h4>{entry.title}</h4>
-                <p>{entry.institution}</p>
-                <span>{entry.location}</span>
-              </article>
-            </Reveal>
-          ))}
-        </div>
+        <Artwork id={s.id} />
       </div>
-    </section>
-  );
-}
-
-export function AboutSection() {
-  return (
-    <section id="about" className="section container about-section">
-      <div>
-        <span className="eyebrow section-number">04 / A LITTLE ABOUT ME</span>
-        <h2 className="section-title">
-          Curiosity is
-          <br />
-          <em>the constant.</em>
-        </h2>
-        <div className="about-location">
-          <MapPin size={16} />
-          {profile.location}
-        </div>
-      </div>
-      <Reveal className="about-copy">
-        <p className="about-lead">
-          I’m Anmol, a security researcher drawn to the places where AI, code,
-          and adversary behavior meet.
-        </p>
-        <p>
-          My work spans AI-generated code analysis, malware classification,
-          threat intelligence, and practical data protection. I like taking a
-          complex security problem apart, understanding the patterns, and
-          turning what I learn into something useful.
-        </p>
-        <p>
-          With an MSc in Cybersecurity & Threat Intelligence from the University
-          of Guelph, I bring both a research mindset and an engineering
-          foundation to the work.
-        </p>
-        <a
-          className="button-text"
-          href={profile.linkedin}
-          target="_blank"
-          rel="noreferrer"
-        >
-          More about my background <ArrowUpRight size={17} />
-        </a>
-      </Reveal>
-    </section>
-  );
-}
-
-export function ContactSection() {
-  return (
-    <section id="contact" className="section container contact-section">
-      <div className="contact-layout">
-        <div>
-          <span className="eyebrow section-number">05 / LET’S CONNECT</span>
-          <h2 className="section-title">
-            Let’s build something
-            <br />
-            <em>worth protecting.</em>
-          </h2>
-          <p className="section-description">
-            Research ideas, security challenges, or a chance to collaborate. I’m
-            always up for a thoughtful conversation.
-          </p>
-          <Magnetic intensity={0.12}>
-            <ShimmerLink href={'mailto:' + profile.email}>
-              Start a conversation <ArrowUpRight size={18} />
-            </ShimmerLink>
-          </Magnetic>
-        </div>
-        <Reveal className="contact-details">
-          <Mail className="contact-mail-icon" size={30} strokeWidth={1} />
-          <span className="eyebrow">DROP ME A LINE</span>
-          <div className="email-row">
-            <a href={'mailto:' + profile.email}>{profile.email}</a>
+      <div className="read">
+        <h2>{s.question}</h2>
+        <p>{s.work}</p>
+        {s.credit && <div className="credit">{s.credit}</div>}
+        {s.links.length > 0 && (
+          <div className="actions">
+            {s.links.map(([title, url], i) => (
+              <a
+                key={url}
+                className={'button ' + (!i ? 'primary' : '')}
+                target="_blank"
+                rel="noreferrer"
+                href={url}
+              >
+                {url.startsWith('/') ? <FileText /> : <ExternalLink />}
+                {title}
+              </a>
+            ))}
           </div>
-          <CopyConfirm value={profile.email} />
-          <div className="social-links">
-            <a href={profile.github} target="_blank" rel="noreferrer">
-              GitHub <ArrowUpRight size={15} />
-            </a>
-            <a href={profile.linkedin} target="_blank" rel="noreferrer">
-              LinkedIn <ArrowUpRight size={15} />
-            </a>
+        )}
+        {s.id === 'slidetrap' ? (
+          <Phishing />
+        ) : s.id === 'ryuk' ? (
+          <Honeypots />
+        ) : s.id === 'cloud' ? (
+          <Privacy />
+        ) : (
+          <div className="panel">
+            <h3>{other[s.id].title}</h3>
+            <Steps data={other[s.id].items} />
           </div>
-        </Reveal>
+        )}
+        <h2>{s.id === 'ai' ? 'What I learned' : 'Findings'}</h2>
+        <p>{s.finding}</p>
+        {(s.id === 'ai' || s.id === 'slidetrap') && (
+          <Review ai={s.id === 'ai'} />
+        )}
+        <h2>Scope and limitations</h2>
+        <p>{s.limit}</p>
+        <div className="next">
+          <small>Next project</small>
+          <a href={'#project/' + next.id}>{next.title}</a>
+        </div>
       </div>
-    </section>
+    </article>
   );
 }

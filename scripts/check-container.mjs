@@ -27,11 +27,11 @@ const html = await response.text();
 for (const id of ['top', 'work', 'journey', 'expertise', 'about', 'contact']) {
   assert(html.includes(`id="${id}"`), `Portfolio section ${id} missing.`);
 }
-assert(html.includes('research-loop'), 'Animated portfolio was not exported.');
+assert(html.includes('seasonal-background') && html.includes('biometric'), 'Animated portfolio was not exported.');
 const assets = [
   ...new Set(
     [
-      ...html.matchAll(/(?:src|href)="(\/[^"#?]+\.(?:js|css|png|svg|woff2))"/g),
+      ...html.matchAll(/(?:src|href)="(\/[^"#?]+\.(?:js|css|png|webp|svg|woff2))"/g),
     ].map((match) => match[1]),
   ),
 ];
