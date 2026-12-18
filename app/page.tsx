@@ -394,10 +394,10 @@ export default function Home() {
                       </h1>
                       <p className="title">Cybersecurity Researcher</p>
                       <p className="bio">
-                        I study the security of AI-generated code, investigate
-                        threats and build tools for analysts. Previously at{' '}
-                        <b>eSentire Labs</b> and the <b>University of Guelph</b>
-                        .
+                        At <b>eSentire Labs</b> and the{' '}
+                        <b>University of Guelph</b>, I helped build
+                        VulnX-Scanner to compare security findings from AI
+                        models and static analysis tools.
                       </p>
                       <div className="actions">
                         <a className="button primary" href="#work">
@@ -539,10 +539,10 @@ export default function Home() {
                       security tool reports and what actually happened.
                     </p>
                     <p>
-                      That question has taken me from comparing honeypot logs
-                      with files on a lab machine to reviewing warnings in
-                      AI-generated software. I’m looking for roles in security
-                      operations, application security and threat intelligence.
+                      I’ve compared honeypot logs with files on a lab machine
+                      and checked scanner findings against known bugs. I’m
+                      looking for roles in security operations, application
+                      security and threat intelligence.
                     </p>
                   </div>
                   <div>

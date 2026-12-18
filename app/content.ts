@@ -102,8 +102,8 @@ export const experience = [
     role: 'Research Associate',
     organization: 'eSentire Labs & CyberScience Lab',
     description:
-      'Researched context-aware security scanning for AI-generated code. Worked with SAST and dynamic analysis pipelines, vulnerability benchmarking, and security dashboards.',
-    tags: ['AI code security', 'CodeQL', 'Snyk'],
+      'Helped build VulnX-Scanner to compare LLM and SAST reports. Evaluated detection accuracy, runtime and cost on two benchmarks and wrote the research paper.',
+    tags: ['VulnX-Scanner', 'Benchmarking', 'Docker'],
   },
   {
     date: 'JAN 2023 — JUN 2023',

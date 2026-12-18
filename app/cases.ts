@@ -22,21 +22,21 @@ export const studies: Study[] = [
   {
     id: 'ai',
     category: 'Application security',
-    title: 'Security scanning for AI-generated code',
+    title: 'VulnX-Scanner',
     summary:
-      'At eSentire Labs, I worked on a way to review AI-generated code in the context of its GitHub repository.',
-    tags: ['CodeQL', 'Snyk', 'OWASP Top 10'],
+      'I helped build a dashboard at eSentire Labs to compare vulnerability reports from large language models and static analysis tools.',
+    tags: ['LLMs', 'SAST', 'OWASP', 'CWE'],
     caption: 'eSentire Labs × CyberScience Lab',
     context: 'Industry research  /  Nov 2025 – Mar 2026',
     question:
-      'How can a reviewer decide whether a warning matters in the context of a full project?',
-    work: 'I helped develop a framework to scan AI-generated projects on GitHub. I evaluated CodeQL and Snyk, mapped findings to weakness categories and contributed to the dashboard that researchers used to review the results.',
+      'When two tools describe a bug differently, how do we know they found the same one?',
+    work: 'At eSentire Labs and the University of Guelph CyberScience Lab, I helped build VulnX-Scanner. We brought reports from large language models (LLMs) and static application security testing (SAST) tools into one dashboard. I compared the issues they flagged and evaluated their accuracy on two labeled benchmarks.',
     finding:
-      'A useful review connects a warning to the code around it. The dashboard brought the affected code, the weakness category and the review outcome together so researchers could compare findings across tools.',
+      'Some apparent disagreements came down to file paths and missing labels. Once we standardized those fields, we could see where the tools agreed. Asking a language model to compare descriptions helped us match findings with different wording, but added time and cost.',
     limit:
-      'This overview describes my role and the evaluation process. Internal source code, dashboard data and benchmark results remain private.',
+      'On Juliet and OWASP BenchmarkPython, we could check findings against known answers. On GitHub projects without those labels, we could measure agreement alone. Two tools can agree and still be wrong, and a finding from just one tool may be valid.',
     credit:
-      'Research collaboration between eSentire Labs and the University of Guelph CyberScience Lab.',
+      'Anmol Sharma · March 2026 research paper · VulnX-Scanner: A Framework for Comparing LLM and SAST Vulnerability Findings',
     links: [],
   },
   {

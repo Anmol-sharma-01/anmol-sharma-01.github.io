@@ -348,23 +348,23 @@ function Privacy() {
 }
 const other: Record<string, { title: string; items: string[][] }> = {
   ai: {
-    title: 'Research workflow',
+    title: 'How VulnX-Scanner compares reports',
     items: [
       [
-        'Repository context',
-        'The unit of review was the project. I considered how the generated code fit into the surrounding files and dependencies.',
+        'Import reports',
+        'The dashboard and API accept Markdown, JSON and CSV reports. Each tool can use its own format for the file path, location and description.',
       ],
       [
-        'Tool evaluation',
-        'I evaluated CodeQL and Snyk as part of a repeatable review process and compared the types of warnings that each produced.',
+        'Align findings',
+        'VulnX-Scanner standardizes file paths, removes duplicates and fills gaps in labels such as CWE, OWASP Top 10 and MITRE ATT&CK.',
       ],
       [
-        'Classification',
-        'I mapped findings to CWE and OWASP Top 10 categories, then considered how the behavior related to MITRE ATT&CK.',
+        'Match reports',
+        'Fuzzy matching groups similar findings across tools. An optional language model compares the meaning of descriptions when the wording differs. The dashboard separates shared findings from those unique to one tool.',
       ],
       [
-        'Analyst review',
-        'I contributed to a dashboard and documented the review steps so the research team could check results consistently.',
+        'Evaluate results',
+        'I compared precision, recall and F1 scores on Juliet (C/C++) and OWASP BenchmarkPython. I also tracked runtime, token usage and estimated cost to see what each comparison required.',
       ],
     ],
   },

@@ -1,24 +1,24 @@
 'use client';
 import { useState } from 'react';
 import { Check, RotateCcw } from 'lucide-react';
-const security = [
+const comparisons = [
   [
-    'Data in logs',
-    'High',
-    'A test report shows that an application wrote a customer email address to a diagnostic log.',
-    'Review the log retention policy and remove personal fields before recording the event. Confirm that the revised output contains only the required diagnostic details.',
+    'Email in logs',
+    'Both tools',
+    'The LLM reports “Customer email appears in diagnostics.” The SAST tool reports “Personal data written to log.” Both point to the same line in the same file.',
+    'Count one shared finding. Both descriptions refer to the same email field and log entry. The reports agree, but a reviewer still needs to check the evidence.',
   ],
   [
-    'Access review',
-    'Medium',
-    'A role has permissions that go beyond the duties listed for the account. The review has no record of a business exception.',
-    'Check the approved role definition with the owner and restrict unnecessary permissions. Recheck access against the approved list.',
+    'Account roles',
+    'LLM only',
+    'The LLM flags a role that appears to grant extra permissions. The static analysis report has no matching entry.',
+    'Keep this as a finding unique to the LLM. The reviewer needs the approved role definition to decide whether those permissions are appropriate.',
   ],
   [
-    'Test fixture',
-    'Low',
-    'A scanner marked a sample identifier in a test fixture. The project documents it as a generated placeholder with no connection to a live account.',
-    'Verify the test context and record a narrow exception if confirmed. Keep checks enabled for production data.',
+    'Test identifier',
+    'SAST only',
+    'The static analysis tool flags a personal identifier in a test file. The LLM report has no corresponding entry.',
+    'Keep this as a finding unique to the SAST tool. The test data documentation confirms that the identifier is fictional, so the reviewer can mark it as a false positive.',
   ],
 ];
 const soc = [
@@ -42,7 +42,7 @@ const soc = [
   ],
 ];
 export function Review({ ai }: { ai: boolean }) {
-  const rows = ai ? security : soc;
+  const rows = ai ? comparisons : soc;
   const [selected, pick] = useState(0);
   const [reviewed, setReviewed] = useState<number[]>([]);
   const row = rows[selected];
@@ -50,15 +50,15 @@ export function Review({ ai }: { ai: boolean }) {
   return (
     <div className="panel">
       <small className="demo">Interactive simulation · Illustrative data</small>
-      <h3>{ai ? 'Security review dashboard' : 'SOC alert triage'}</h3>
+      <h3>{ai ? 'Compare two reports' : 'SOC alert triage'}</h3>
       <p>
         {ai
-          ? 'A simplified example of reviewing scanner findings. All three records are fictional.'
+          ? 'Explore three fictional findings from an LLM and a SAST tool. Select each finding to see how a reviewer would interpret the overlap.'
           : 'Explore three example alerts inspired by the phishing exercise. Review the evidence before opening each assessment.'}
       </p>
       <div className="queue">
         <div>
-          {rows.map(([title, priority], i) => (
+          {rows.map(([title, label], i) => (
             <button
               key={title}
               aria-pressed={selected === i}
@@ -70,7 +70,7 @@ export function Review({ ai }: { ai: boolean }) {
                   <Check size={16} aria-label="Reviewed" />
                 )}
               </span>
-              <small>{priority} priority</small>
+              <small>{ai ? label : label + ' priority'}</small>
             </button>
           ))}
         </div>
