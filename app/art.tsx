@@ -24,8 +24,8 @@ export function Aurora() {
           strokeWidth={n ? 1.2 : 0.72}
           opacity={n ? 0.29 : 0.64}
         >
-          {Array.from({ length: n ? 13 : 30 }, (_, i) => {
-            const t = i / (n ? 12 : 29);
+          {Array.from({ length: n ? 9 : 19 }, (_, i) => {
+            const t = i / (n ? 8 : 18);
             return (
               <path
                 key={i}

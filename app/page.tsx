@@ -12,14 +12,9 @@ import {
   X,
   Pause,
   Play,
-  Leaf,
-  Snowflake,
-  Flower,
-  ChevronDown,
-  CalendarDays,
+  Terminal,
   Copy,
   Check,
-  Search,
   GraduationCap,
   CodeXml,
   ScanEye,
@@ -30,26 +25,17 @@ import {
   motion,
   useReducedMotion,
   useScroll,
-  useSpring,
 } from 'motion/react';
 import { MotionPausedContext } from '@/components/motion-preferences';
 import { profile, experience, education, expertise } from './content';
 import { studies, cv } from './cases';
-import { seasons, useSeasonTheme, type Season } from './season-theme';
+import { StudyPage } from './portfolio-sections';
+import PortfolioTerminal from './terminal';
 import { Artwork, Aurora } from './art';
-import Orbit from './orbit';
+import Fingerprint from './orbit';
 import SpotlightCard from '@/components/react-bits/SpotlightCard';
 import ShinyText from '@/components/react-bits/ShinyText';
-import { SeasonalBackground } from '@/components/seasonal-background';
-import { StudyPage } from './portfolio-sections';
 
-const seasonIcons = {
-  auto: CalendarDays,
-  winter: Snowflake,
-  autumn: Leaf,
-  summer: Sun,
-  spring: Flower,
-};
 const nav = [
   ['top', 'Home'],
   ['work', 'Projects'],
@@ -132,14 +118,18 @@ function CopyEmail() {
   );
 }
 export default function Home() {
-  const theme = useSeasonTheme();
+  const [light, setLight] = useState(false);
   const { scrollYProgress } = useScroll();
-  const progress = useSpring(scrollYProgress, { stiffness: 200, damping: 32 });
-
-  const SeasonIcon = seasonIcons[theme.season];
   const systemReduced = !!useReducedMotion();
-  const [allowWeather, setAllowWeather] = useState(false);
-  const seasonTrigger = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    document.documentElement.className = light ? 'light' : 'dark';
+  }, [light]);
+  function toggleMode() {
+    setLight(!light);
+    try {
+      localStorage.setItem('anmol-portfolio-theme', light ? 'dark' : 'light');
+    } catch {}
+  }
   const [paused, setPaused] = useState(false),
     reduce = systemReduced || paused;
   const entrance = {
@@ -148,21 +138,17 @@ export default function Home() {
     viewport: { once: true, amount: 0.08 },
     transition: { duration: 0.48 },
   };
-  const weatherPaused = paused || (systemReduced && !allowWeather);
   const [menu, setMenu] = useState(false),
-    [settings, setSettings] = useState(false),
     [active, setActive] = useState('top'),
     [filter, setFilter] = useState('All'),
-    [hash, setHash] = useState(''),
-    [query, setQuery] = useState('');
+    [hash, setHash] = useState('');
   const dlg = useRef<HTMLDialogElement>(null);
   const lastScroll = useRef(0);
   const study = studies.find((s) => hash === '#project/' + s.id);
-  function openSearch() {
-    setSettings(false);
+  function openTerminal() {
     setMenu(false);
-    setQuery('');
-    dlg.current?.showModal();
+    if (!dlg.current?.open) dlg.current?.showModal();
+    dlg.current?.querySelector('input')?.focus();
   }
   useEffect(() => {
     const sync = () => {
@@ -170,7 +156,6 @@ export default function Home() {
       if (!h.startsWith('#project/')) lastScroll.current = 0;
       setHash(h);
       setMenu(false);
-      setSettings(false);
       dlg.current?.close();
       if (h.startsWith('#project/')) {
         window.scrollTo({ top: 0, behavior: 'instant' });
@@ -185,23 +170,22 @@ export default function Home() {
     function key(e: KeyboardEvent) {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        openSearch();
+        openTerminal();
       }
       if (e.key === 'Escape' && !document.querySelector('dialog[open]')) {
         if (document.querySelector('header [aria-expanded=true]')) {
           setMenu(false);
-          setSettings(false);
         } else if (location.hash.startsWith('#project/'))
           location.hash = 'work';
       }
     }
     const close = (e: Event) => {
       if (!(e.target as Element)?.closest?.('header')) {
-        setSettings(false);
         setMenu(false);
       }
     };
     try {
+      setLight(localStorage.getItem('anmol-portfolio-theme') === 'light');
       setPaused(localStorage.getItem('anmol-motion') === 'paused');
     } catch {}
     sync();
@@ -236,35 +220,27 @@ export default function Home() {
   }, [study]);
   function pause() {
     try {
-      localStorage.setItem('anmol-motion', weatherPaused ? 'active' : 'paused');
+      localStorage.setItem('anmol-motion', paused ? 'active' : 'paused');
     } catch {}
-    setAllowWeather(systemReduced && weatherPaused);
-    setPaused(!weatherPaused);
+    setPaused(!paused);
   }
-  const results = [
-    ...nav.map(([id, label]) => [id, label]),
-    ...studies.map((s) => ['project/' + s.id, s.title]),
-    ['contact', 'Contact'],
-  ].filter(([, label]) => label.toLowerCase().includes(query.toLowerCase()));
   return (
     <MotionPausedContext.Provider value={reduce}>
       <MotionConfig reducedMotion={reduce ? 'always' : 'never'}>
-        <div className={'site ' + (reduce ? 'still' : '')} style={theme.style}>
-          <SeasonalBackground season={theme.season} paused={weatherPaused} />
+        <div className={'site ' + (reduce ? 'still' : '')}>
           <a className="skip" href="#main">
             Skip to content
           </a>
           <header>
             <motion.div
               className="reading-line"
-              style={{ scaleX: reduce ? scrollYProgress : progress }}
+              style={{ scaleX: scrollYProgress }}
             />
             <div
               className="shell bar"
               onClick={(e) => {
                 if ((e.target as Element).closest('a')) {
                   setMenu(false);
-                  setSettings(false);
                   lastScroll.current = 0;
                 }
               }}
@@ -288,83 +264,35 @@ export default function Home() {
               </nav>
               <div className="tools">
                 <button
-                  aria-label="Search portfolio"
-                  className="icon finder"
-                  title="Search (Ctrl + K)"
-                  onClick={openSearch}
-                >
-                  <Search />
-                </button>
-                <button
                   aria-label={
-                    theme.light ? 'Switch to dark mode' : 'Switch to light mode'
+                    light ? 'Switch to dark mode' : 'Switch to light mode'
                   }
                   className="icon"
-                  onClick={theme.toggleMode}
+                  onClick={toggleMode}
                 >
-                  {theme.light ? <Moon /> : <Sun />}
+                  {light ? <Moon /> : <Sun />}
                 </button>
-                <button
-                  ref={seasonTrigger}
-                  aria-label={'Seasonal effects · ' + theme.palette.name}
-                  title={'Seasonal effects · ' + theme.palette.name}
-                  className="icon season-toggle"
-                  onClick={() => {
-                    setMenu(false);
-                    setSettings(!settings);
-                  }}
-                  aria-expanded={settings}
-                >
-                  <SeasonIcon />
-                  <span>{theme.palette.name}</span>
-                  <ChevronDown className="chevron" />
-                </button>
-                {settings && (
-                  <div className="pop">
-                    <strong>Seasonal effects</strong>
-                    {(
-                      ['auto', 'spring', 'summer', 'autumn', 'winter'] as (
-                        | Season
-                        | 'auto'
-                      )[]
-                    ).map((s) => {
-                      const Icon = seasonIcons[s];
-                      return (
-                        <button
-                          key={s}
-                          aria-pressed={theme.choice === s}
-                          onClick={() => {
-                            theme.choose(s);
-                            setSettings(false);
-                            seasonTrigger.current?.focus({
-                              preventScroll: true,
-                            });
-                          }}
-                        >
-                          <Icon size={18} />
-                          <span>
-                            {s === 'auto'
-                              ? 'Automatic · ' + seasons[theme.today].name
-                              : seasons[s].name}
-                          </span>
-                          {theme.choice === s && <Check size={16} />}
-                        </button>
-                      );
-                    })}
-                    <button onClick={pause}>
-                      {weatherPaused ? <Play size={16} /> : <Pause size={16} />}
-                      <span>
-                        {systemReduced
-                          ? weatherPaused
-                            ? 'Play seasonal effects'
-                            : 'Pause seasonal effects'
-                          : paused
-                            ? 'Play motion'
-                            : 'Pause motion'}
-                      </span>
-                    </button>
-                  </div>
+                {!systemReduced && (
+                  <button
+                    className="icon pause"
+                    title={paused ? 'Play motion' : 'Pause motion'}
+                    aria-label={paused ? 'Play motion' : 'Pause motion'}
+                    onClick={pause}
+                  >
+                    {paused ? <Play /> : <Pause />}
+                  </button>
                 )}
+                <button
+                  aria-label="Open terminal and search"
+                  aria-haspopup="dialog"
+                  aria-keyshortcuts="Control+K Meta+K"
+                  className="terminal-key"
+                  title="Terminal and search (Ctrl or ⌘ + K)"
+                  onClick={openTerminal}
+                >
+                  <Terminal size={17} />
+                  <span>Terminal</span>
+                </button>
                 <a href="#contact" className="button small">
                   <Mail />
                   Contact
@@ -374,7 +302,6 @@ export default function Home() {
                   aria-label="Navigation"
                   aria-expanded={menu}
                   onClick={() => {
-                    setSettings(false);
                     setMenu(!menu);
                   }}
                 >
@@ -422,12 +349,11 @@ export default function Home() {
                       <h1>
                         <ShinyText
                           text="Anmol"
-                          color={theme.light ? '#131833' : '#f5f6ff'}
-                          shineColor={theme.light ? '#514ad9' : '#83e7ff'}
+                          color={light ? '#131833' : '#f5f6ff'}
+                          shineColor={light ? '#514ad9' : '#83e7ff'}
                           disabled={reduce}
-                          speed={2.4}
-                          delay={4}
-                          followPointer
+                          speed={1.1}
+                          trigger="hover"
                         />{' '}
                         <span className="surname">Sharma</span>
                       </h1>
@@ -449,7 +375,7 @@ export default function Home() {
                       </div>
                       <Socials />
                     </div>
-                    <Orbit light={theme.light} />
+                    <Fingerprint />
                   </div>
                 </section>
                 <section id="work" className="shell block">
@@ -492,15 +418,11 @@ export default function Home() {
                         >
                           <SpotlightCard
                             className="surface"
-                            spotlightColor={
-                              theme.light
-                                ? theme.palette.light
-                                : theme.palette.secondDark
-                            }
-                            theme={theme.light ? 'light' : 'dark'}
+                            spotlightColor={light ? '#6354d1' : '#68cfff'}
+                            theme={light ? 'light' : 'dark'}
                             borderGlow={reduce ? 0 : 1}
                             intensity={reduce ? 0 : 0.19}
-                            proximity={reduce ? 0 : 46}
+                            proximity={0}
                             flare={!reduce}
                             spotlightSize={300}
                           >
@@ -632,49 +554,7 @@ export default function Home() {
               </div>
             </div>
           </footer>
-          <dialog
-            ref={dlg}
-            className="spot"
-            onClick={(e) => {
-              if (e.target === dlg.current) dlg.current.close();
-            }}
-          >
-            <div>
-              <label>
-                <Search />
-                <input
-                  autoFocus
-                  placeholder="Search projects and sections"
-                  aria-label="Search projects and sections"
-                  value={query}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && results[0]) {
-                      dlg.current?.close();
-                      location.hash = results[0][0];
-                    }
-                  }}
-                  onChange={(e) => setQuery(e.target.value)}
-                />
-                <button
-                  className="icon"
-                  aria-label="Close search"
-                  onClick={() => dlg.current?.close()}
-                >
-                  <X />
-                </button>
-              </label>
-              {results.map(([id, name]) => (
-                <a
-                  key={id}
-                  onClick={() => dlg.current?.close()}
-                  href={'#' + id}
-                >
-                  {name}
-                </a>
-              ))}
-              {!results.length && <p>No matching projects or sections.</p>}
-            </div>
-          </dialog>
+          <PortfolioTerminal dialog={dlg} onProjects={() => setFilter('All')} />
         </div>
       </MotionConfig>
     </MotionPausedContext.Provider>

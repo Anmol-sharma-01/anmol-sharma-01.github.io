@@ -107,8 +107,8 @@ button {
   top: 10px;
 }
 header {
-  background: color-mix(in srgb, var(--bg) 87%, transparent);
-  backdrop-filter: blur(21px);
+  background: color-mix(in srgb, var(--bg) 97%, transparent);
+
   position: sticky;
   top: 0;
   z-index: 12;
@@ -130,8 +130,7 @@ nav,
 .end > div,
 .filters,
 .tags,
-.available,
-.spot label {
+.available {
   display: flex;
   align-items: center;
 }
@@ -193,9 +192,7 @@ nav a[aria-current]:after {
   color: var(--muted);
   border-radius: 9px;
 }
-.icon:hover,
-.pop button:hover,
-.spot a:hover {
+.icon:hover {
   background: var(--layer);
 }
 .icon svg,
@@ -245,7 +242,6 @@ nav a[aria-current]:after {
 .mob {
   display: none;
 }
-.pop,
 dialog {
   background: var(--panel);
   color: var(--text);
@@ -253,34 +249,6 @@ dialog {
   box-shadow: 0 12px 70px #03041070;
   border-radius: 16px;
   padding: 12px;
-}
-.pop {
-  position: absolute;
-  right: 0;
-  top: 56px;
-  width: 220px;
-  padding: 14px;
-}
-.pop strong {
-  font-size: 0.88rem;
-  display: block;
-  margin: 7px 10px 10px;
-}
-.pop button,
-.spot a {
-  font-size: 0.94rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-radius: 8px;
-  width: 100%;
-  padding: 10px;
-  color: var(--muted);
-  text-align: left;
-}
-.pop button:last-child {
-  margin-top: 8px;
-  border-top: 1px solid var(--border);
 }
 .intro {
   overflow: hidden;
@@ -656,27 +624,12 @@ dialog::backdrop {
 body:has(dialog[open]) {
   overflow: hidden;
 }
-.spot {
-  width: min(520px, 93%);
-  max-height: 75dvh;
-}
-.spot label {
-  padding: 8px 6px;
-  gap: 9px;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 8px;
-}
-.spot input {
-  flex: 1;
-  outline: none;
-  min-width: 0;
-}
-.still *:not(.seasonal-background *) {
+.still * {
   animation: none !important;
   transition: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  *:not(.seasonal-background *) {
+  * {
     animation: none !important;
     transition: none !important;
   }
@@ -692,9 +645,7 @@ body:has(dialog[open]) {
     margin-left: 0;
     gap: 20px;
   }
-  .tools .finder {
-    display: none;
-  }
+
   .project .info {
     padding: 21px;
   }
@@ -716,7 +667,6 @@ body:has(dialog[open]) {
   .bar {
     height: 66px;
   }
-  .tools .finder,
   .tools .mob {
     display: flex;
   }
@@ -895,9 +845,7 @@ body:has(dialog[open]) {
   .button svg {
     width: 16px;
   }
-  .tools .finder {
-    display: none;
-  }
+
   .socials {
     gap: 13px;
   }

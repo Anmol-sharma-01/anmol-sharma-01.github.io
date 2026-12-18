@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import './studies.css';
-import './seasons.css';
+import './orbit.css';
 export const metadata: Metadata = {
   metadataBase: new URL('https://anmol-sharma-01.github.io'),
   alternates: { canonical: '/' },

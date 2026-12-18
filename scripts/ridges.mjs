@@ -146,3 +146,10 @@ await layer()
   .composite([{ input: glow, blend: 'dest-over' }])
   .webp({ quality: 93, alphaQuality: 94 })
   .toFile('public/images/ridges.webp');
+// Serve pre-encoded display sizes without rebuilding geometry on the visitor's device.
+for (const width of [640, 1020]) {
+  await sharp('public/images/ridges.webp')
+    .resize(width)
+    .webp({ quality: 85, alphaQuality: 78, effort: 6 })
+    .toFile('public/images/print-' + width + '.webp');
+}

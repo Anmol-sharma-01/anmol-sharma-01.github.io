@@ -21,8 +21,8 @@ The generated `outputs/anmol-github-pages.zip` contains the deployable static fi
 - Personal data and projects: `app/content.ts`, `app/cases.ts`
 - Header and introduction: `app/page.tsx`
 - Sections: `app/portfolio-sections.tsx`
-- Seasonal palette and preference behavior: `app/season-theme.tsx`
-- Portfolio design: `app/globals.css`, `app/studies.css` and `app/seasons.css`
+- Portfolio command menu in `app/terminal.tsx`
+- Portfolio design: `app/globals.css`, `app/studies.css` and `app/orbit.css`
 - Third-party component attribution: `THIRD_PARTY_NOTICES.md`
 
 Use Node 22 as specified in `.nvmrc`. After an edit, run `npm run build` and `npm run verify:pages`. For the prebuilt-files route, regenerate the archive with `npm run package:pages`.

@@ -27,7 +27,13 @@ const html = await response.text();
 for (const id of ['top', 'work', 'journey', 'expertise', 'about', 'contact']) {
   assert(html.includes(`id="${id}"`), `Portfolio section ${id} missing.`);
 }
-assert(html.includes('seasonal-background') && html.includes('biometric'), 'Animated portfolio was not exported.');
+assert(html.includes('biometric') && html.includes('Portfolio terminal'), 'Fingerprint or terminal missing.');
+assert(!html.includes('seasonal-background') && !html.includes('Globe'), 'Removed homepage features are still present.');
+for (const width of [640, 1020]) {
+  const path = '/images/print-' + width + '.webp';
+  assert(html.includes(path));
+  assert.equal((await request(path, { method: 'HEAD' })).status, 200);
+}
 const assets = [
   ...new Set(
     [

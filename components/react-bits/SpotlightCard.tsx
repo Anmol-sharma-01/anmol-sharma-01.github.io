@@ -131,6 +131,8 @@ const SpotlightCard = ({
     const noise = grainRef.current;
     const edge = edgeRef.current;
     if (!root || !light || !noise || !edge) return undefined;
+    // No tracking during touch scroll or when visitors turn off motion.
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches || (!intensity && !borderGlow)) return;
 
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     const state = { x: 0, y: 0, presence: 0, flare: 0, time: Math.random() * 60, pressed: false, visible: true };
@@ -235,7 +237,7 @@ const SpotlightCard = ({
       if (state.presence > 0 || settingsRef.current.proximity > 0 || root.contains(event.target as Node | null)) wake();
     };
     const onOut = (event: PointerEvent) => {
-      if (event.relatedTarget) return;
+
       pointer.active = false;
       wake();
     };
@@ -271,11 +273,11 @@ const SpotlightCard = ({
       if (state.visible) wake();
     });
     observer.observe(root);
-    window.addEventListener('pointermove', onMove);
+    root.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
     window.addEventListener('pointercancel', onUp);
     window.addEventListener('scroll', onScroll, { capture: true, passive: true });
-    document.addEventListener('pointerout', onOut);
+    root.addEventListener('pointerleave', onOut);
     root.addEventListener('pointerdown', onDown);
     root.addEventListener('focusin', onFocusIn);
     root.addEventListener('focusout', onFocusOut);
@@ -285,17 +287,18 @@ const SpotlightCard = ({
       alive = false;
       cancelAnimationFrame(raf);
       observer.disconnect();
-      window.removeEventListener('pointermove', onMove);
+      root.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
       window.removeEventListener('pointercancel', onUp);
       window.removeEventListener('scroll', onScroll, { capture: true });
-      document.removeEventListener('pointerout', onOut);
+      root.removeEventListener('pointerleave', onOut);
       root.removeEventListener('pointerdown', onDown);
       root.removeEventListener('focusin', onFocusIn);
       root.removeEventListener('focusout', onFocusOut);
+      light.style.opacity = noise.style.opacity = edge.style.opacity = '0';
       wakeRef.current = null;
     };
-  }, []);
+  }, [intensity,borderGlow]);
 
   return (
     <div
