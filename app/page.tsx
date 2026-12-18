@@ -6,7 +6,8 @@ import {
   Mail,
   MapPin,
   Download,
-  Layers,
+  ArrowDownRight,
+  ArrowUpRight,
   Menu,
   X,
   Pause,
@@ -24,12 +25,21 @@ import {
   ScanEye,
   Cpu,
 } from 'lucide-react';
-import { MotionConfig, motion, useReducedMotion } from 'motion/react';
+import {
+  MotionConfig,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+} from 'motion/react';
 import { MotionPausedContext } from '@/components/motion-preferences';
 import { profile, experience, education, expertise } from './content';
 import { studies, cv } from './cases';
 import { seasons, useSeasonTheme, type Season } from './season-theme';
-import { Artwork, Signature } from './art';
+import { Artwork, Aurora } from './art';
+import Orbit from './orbit';
+import SpotlightCard from '@/components/react-bits/SpotlightCard';
+import ShinyText from '@/components/react-bits/ShinyText';
 import { SeasonalBackground } from '@/components/seasonal-background';
 import { StudyPage } from './portfolio-sections';
 
@@ -123,12 +133,21 @@ function CopyEmail() {
 }
 export default function Home() {
   const theme = useSeasonTheme();
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 200, damping: 32 });
+
   const SeasonIcon = seasonIcons[theme.season];
   const systemReduced = !!useReducedMotion();
   const [allowWeather, setAllowWeather] = useState(false);
   const seasonTrigger = useRef<HTMLButtonElement>(null);
   const [paused, setPaused] = useState(false),
     reduce = systemReduced || paused;
+  const entrance = {
+    initial: false,
+    whileInView: reduce ? {} : { opacity: [0.6, 1], y: [16, 0] },
+    viewport: { once: true, amount: 0.08 },
+    transition: { duration: 0.48 },
+  };
   const weatherPaused = paused || (systemReduced && !allowWeather);
   const [menu, setMenu] = useState(false),
     [settings, setSettings] = useState(false),
@@ -236,6 +255,10 @@ export default function Home() {
             Skip to content
           </a>
           <header>
+            <motion.div
+              className="reading-line"
+              style={{ scaleX: reduce ? scrollYProgress : progress }}
+            />
             <div
               className="shell bar"
               onClick={(e) => {
@@ -383,14 +406,30 @@ export default function Home() {
             ) : (
               <>
                 <section id="top" className="intro">
+                  <Aurora />
                   <div className="shell hero">
                     <div className="copy">
-                      <div className="available">
-                        <i />
-                        Open to work
+                      <div className="byline">
+                        <div className="available">
+                          <i />
+                          Open to work
+                        </div>
+                        <span>
+                          <MapPin />
+                          Kitchener, Ontario
+                        </span>
                       </div>
                       <h1>
-                        Anmol Sharma<span>.</span>
+                        <ShinyText
+                          text="Anmol"
+                          color={theme.light ? '#131833' : '#f5f6ff'}
+                          shineColor={theme.light ? '#514ad9' : '#83e7ff'}
+                          disabled={reduce}
+                          speed={2.4}
+                          delay={4}
+                          followPointer
+                        />{' '}
+                        <span className="surname">Sharma</span>
                       </h1>
                       <p className="title">Cybersecurity Researcher</p>
                       <p className="bio">
@@ -401,30 +440,21 @@ export default function Home() {
                       </p>
                       <div className="actions">
                         <a className="button primary" href="#work">
-                          <Layers />
-                          View projects
+                          View projects <ArrowDownRight />
                         </a>
                         <a className="button" href={cv} download>
                           <Download />
                           Download résumé
                         </a>
                       </div>
-                      <div className="byline">
-                        <Socials />
-                        <span>
-                          <MapPin />
-                          Kitchener, Ontario
-                        </span>
-                      </div>
+                      <Socials />
                     </div>
-                    <Signature />
+                    <Orbit light={theme.light} />
                   </div>
                 </section>
                 <section id="work" className="shell block">
                   <div className="sectionhead">
-                    <h2>
-                      Selected projects<span>.</span>
-                    </h2>
+                    <h2>Selected projects</h2>
                     <div className="filters" aria-label="Filter projects">
                       {filters.map((f) => (
                         <button
@@ -460,17 +490,33 @@ export default function Home() {
                             lastScroll.current = window.scrollY;
                           }}
                         >
-                          <Artwork id={s.id} />
-                          <div className="info">
-                            <small>{s.caption}</small>
-                            <h3>{s.title}</h3>
-                            <p>{s.summary}</p>
-                            <div className="tags">
-                              {s.tags.map((t) => (
-                                <span key={t}>{t}</span>
-                              ))}
+                          <SpotlightCard
+                            className="surface"
+                            spotlightColor={
+                              theme.light
+                                ? theme.palette.light
+                                : theme.palette.secondDark
+                            }
+                            theme={theme.light ? 'light' : 'dark'}
+                            borderGlow={reduce ? 0 : 1}
+                            intensity={reduce ? 0 : 0.19}
+                            proximity={reduce ? 0 : 46}
+                            flare={!reduce}
+                            spotlightSize={300}
+                          >
+                            <Artwork id={s.id} />
+                            <ArrowUpRight className="jump" aria-hidden />
+                            <div className="info">
+                              <small>{s.caption}</small>
+                              <h3>{s.title}</h3>
+                              <p>{s.summary}</p>
+                              <div className="tags">
+                                {s.tags.map((t) => (
+                                  <span key={t}>{t}</span>
+                                ))}
+                              </div>
                             </div>
-                          </div>
+                          </SpotlightCard>
                         </motion.a>
                       ))}
                   </div>
@@ -480,7 +526,11 @@ export default function Home() {
                     Experience<span>.</span>
                   </h2>
                   {experience.map((job, i) => (
-                    <article key={job.role} className="job">
+                    <motion.article
+                      {...entrance}
+                      key={job.role}
+                      className="job"
+                    >
                       <div>
                         <small>{job.date}</small>
                         <h3>{job.role}</h3>
@@ -495,7 +545,7 @@ export default function Home() {
                           {i ? 'GitHub profile' : 'Explore the research'}
                         </a>
                       </div>
-                    </article>
+                    </motion.article>
                   ))}
                 </section>
                 <section id="expertise" className="block shell ruled">
@@ -506,7 +556,7 @@ export default function Home() {
                     {expertise.map((area, i) => {
                       const Icon = [ScanEye, Cpu, CodeXml][i];
                       return (
-                        <article key={area.id}>
+                        <motion.article {...entrance} key={area.id}>
                           <Icon />
                           <h3>{area.label}</h3>
                           <p>{area.description}</p>
@@ -523,12 +573,16 @@ export default function Home() {
                           >
                             View related project
                           </a>
-                        </article>
+                        </motion.article>
                       );
                     })}
                   </div>
                 </section>
-                <section id="about" className="block shell ruled about">
+                <motion.section
+                  {...entrance}
+                  id="about"
+                  className="block shell ruled about"
+                >
                   <div>
                     <h2>
                       About me<span>.</span>
@@ -557,7 +611,7 @@ export default function Home() {
                       </article>
                     ))}
                   </div>
-                </section>
+                </motion.section>
               </>
             )}
           </main>

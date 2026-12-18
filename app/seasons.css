@@ -1,3 +1,4 @@
+@import './orbit.css';
 .site {
   isolation: isolate;
 }
@@ -311,7 +312,6 @@
 }
 /* Keep type crisp as the weather passes behind it, especially on phones. */
 .copy .bio,
-.copy h1,
 .byline,
 .about p,
 .job p,

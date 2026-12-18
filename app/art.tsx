@@ -1,113 +1,70 @@
 'use client';
-import { useEffect, useRef } from 'react';
-import { motion, useMotionValue, useSpring } from 'motion/react';
-import { useReducedEffects } from '@/components/motion-preferences';
-
-export function Signature() {
-  const reduce = useReducedEffects();
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const mx = useMotionValue(0),
-    my = useMotionValue(0);
-  const x = useSpring(mx, { stiffness: 80, damping: 17 }),
-    y = useSpring(my, { stiffness: 80, damping: 17 });
-  useEffect(() => {
-    const el = canvas.current!,
-      ctx = el.getContext('2d');
-    if (!ctx) return;
-    const points = Array.from({ length: 360 }, () => ({
-      x: Math.random() * 900,
-      y: Math.random() * 630,
-      r: 0.3 + Math.random() ** 3 * 1.55,
-      s: Math.random() * 6,
-    }));
-    let raf = 0,
-      prev = 0,
-      visible = false;
-    function frame(time: number) {
-      if (!ctx) return;
-      if (time - prev > 32 || !prev) {
-        prev = time;
-        ctx.clearRect(0, 0, 900, 630);
-        for (const p of points) {
-          const u = p.s + 0.0005 * time;
-          ctx.globalAlpha = 0.44 + 0.31 * Math.sin(u * 1.7);
-          ctx.fillStyle =
-            p.x < 420 ? '#7bcaff' : p.x < 620 ? '#889dff' : '#b49bff';
-          ctx.beginPath();
-          ctx.arc(
-            p.x + 6 * Math.sin(u),
-            p.y + 12 * Math.cos(u),
-            p.r,
-            0,
-            Math.PI * 2,
-          );
-          ctx.fill();
-        }
-      }
-      if (!reduce && visible && !document.hidden)
-        raf = requestAnimationFrame(frame);
-    }
-    function restart() {
-      cancelAnimationFrame(raf);
-      if (visible) frame(performance.now());
-    }
-    const observer = new IntersectionObserver((entries) => {
-      visible = entries[0].isIntersecting;
-      restart();
-    });
-    observer.observe(el);
-    document.addEventListener('visibilitychange', restart);
-    return () => {
-      observer.disconnect();
-      cancelAnimationFrame(raf);
-      document.removeEventListener('visibilitychange', restart);
-    };
-  }, [reduce]);
+export function Aurora() {
   return (
-    <div
-      className="bio-art"
+    <svg
       aria-hidden="true"
-      onPointerMove={(e) => {
-        if (reduce || e.pointerType === 'touch') return;
-        const r = e.currentTarget.getBoundingClientRect();
-        mx.set(((e.clientX - r.left) / r.width - 0.5) * 32);
-        my.set(((e.clientY - r.top) / r.height - 0.5) * 30);
-      }}
-      onPointerLeave={() => {
-        mx.set(0);
-        my.set(0);
-      }}
+      viewBox="0 0 1440 640"
+      preserveAspectRatio="none"
+      className="aurora"
     >
-      <canvas width="900" height="630" ref={canvas} />
-      <div className="scope">
-        {[0, 1, 2, 3].map((i) => (
-          <i key={i} />
-        ))}
-      </div>
-      <motion.div
-        className="biometric"
-        style={{ x: reduce ? 0 : x, y: reduce ? 0 : y }}
-      >
-        <img
-          src="/images/ridges.webp"
-          fetchPriority="high"
-          alt=""
-          width="680"
-          height="580"
-        />
-        <div className="highlight" />
-      </motion.div>
-      <div className="beam" />
-    </div>
+      <defs>
+        <linearGradient id="tide">
+          <stop offset=".02" stopColor="var(--second)" stopOpacity="0" />
+          <stop offset=".43" stopColor="var(--second)" stopOpacity=".54" />
+          <stop offset=".65" stopColor="#678fff" stopOpacity=".1" />
+          <stop offset=".81" stopColor="var(--primary)" stopOpacity=".21" />
+          <stop offset="1" stopColor="var(--primary)" stopOpacity=".84" />
+        </linearGradient>
+      </defs>
+      {[0, 1].map((n) => (
+        <g
+          key={n}
+          stroke="url(#tide)"
+          fill="none"
+          strokeWidth={n ? 1.2 : 0.72}
+          opacity={n ? 0.29 : 0.64}
+        >
+          {Array.from({ length: n ? 13 : 30 }, (_, i) => {
+            const t = i / (n ? 12 : 29);
+            return (
+              <path
+                key={i}
+                opacity={(0.24 + 0.49 * Math.sin(t * Math.PI)).toFixed(4)}
+                d={
+                  n
+                    ? 'M -100 510 C 650 ' +
+                      (690 - t * 210) +
+                      ' 884 ' +
+                      (180 + t * 258) +
+                      ' 1560 ' +
+                      (476 - 208 * t)
+                    : 'M -120 ' +
+                      (520 - 170 * t) +
+                      ' C 610 ' +
+                      (760 - t * 270) +
+                      ' 674 ' +
+                      (275 + 275 * t) +
+                      ' 955 ' +
+                      (392 + 20 * t) +
+                      ' S 1326 ' +
+                      (560 - t * 309) +
+                      ' 1600 ' +
+                      (61 + 370 * t)
+                }
+              />
+            );
+          })}
+        </g>
+      ))}
+    </svg>
   );
 }
 const paths = Array.from({ length: 18 }, (_, i) => i);
 const hex = (r: number, cx = 0, cy = 0) =>
   Array.from({ length: 6 }, (_, i) =>
-    [
-      cx + r * Math.sin((i * Math.PI) / 3),
-      cy + r * Math.cos((i * Math.PI) / 3),
-    ].join(','),
+    [cx + r * Math.sin((i * Math.PI) / 3), cy + r * Math.cos((i * Math.PI) / 3)]
+      .map((value) => value.toFixed(3))
+      .join(','),
   ).join(' ');
 export function Artwork({ id }: { id: string }) {
   const scale = id === 'ai' ? 0.9 : 1;
@@ -182,8 +139,8 @@ export function Artwork({ id }: { id: string }) {
               {paths.map((i) => {
                 const a = i * 2.4,
                   r = 106 + i * 6,
-                  x = Math.cos(a) * r,
-                  y = Math.sin(a) * r * 0.52;
+                  x = +(Math.cos(a) * r).toFixed(3),
+                  y = +(Math.sin(a) * r * 0.52).toFixed(3);
                 return (
                   <g key={i}>
                     <path

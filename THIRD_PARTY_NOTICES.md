@@ -21,3 +21,8 @@ Additional adaptations share a pause/reduced-motion preference, stop the text lo
 Retrieved 24 September 2026. These are editable source components, not a dependency on the Watermelon browsing platform or a hosted third-party backend.
 
 - `public/images/anmol-avatar.png` is the owner's public GitHub avatar, downloaded from https://avatars.githubusercontent.com/u/181912258?v=4. It is an identicon, not a personal photograph.
+
+### Redesign assets
+
+- The SpotlightCard and ShinyText components in components/react-bits come from [React Bits](https://github.com/DavidHDev/react-bits), copyright David Haz. See LICENSES/react-bits.txt.
+- public/land.txt is a packed 360 × 180 land mask derived from Natural Earth via [world-atlas 2.0.2](https://github.com/topojson/world-atlas) land-110m. See LICENSES/world-atlas.txt. Connections on the globe are illustrative.

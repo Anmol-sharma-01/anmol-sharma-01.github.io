@@ -407,120 +407,6 @@ p {
   width: 16px;
   height: 16px;
 }
-.bio-art {
-  position: absolute;
-  right: -5%;
-  width: 56%;
-  height: 100%;
-  display: grid;
-  place-items: center;
-  isolation: isolate;
-  --hue: 0deg;
-}
-.bio-art > * {
-  position: absolute;
-}
-.bio-art canvas {
-  width: 135%;
-  height: 108%;
-  mask-image: radial-gradient(
-    ellipse closest-side,
-    black 58%,
-    transparent 100%
-  );
-}
-.biometric {
-  width: 100%;
-  filter: hue-rotate(var(--hue));
-  will-change: transform;
-}
-.biometric img,
-.highlight {
-  width: 100%;
-  height: auto;
-  display: block;
-}
-.biometric img {
-  filter: drop-shadow(0 0 15px #594fff44);
-}
-.highlight {
-  position: absolute;
-  inset: 0;
-  background: center/contain no-repeat url(/images/ridges.webp);
-  filter: brightness(2.1) saturate(0.6);
-  mask-image: linear-gradient(transparent 42%, black 50%, transparent 55%);
-  mask-size: 100% 200%;
-  animation: highlight 7s ease-in-out infinite;
-}
-.beam {
-  width: 82%;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    #839eff80 16%,
-    #cdfaffef 45%,
-    #b6a3ffbb 82%,
-    transparent
-  );
-  box-shadow: 0 0 12px 1px #6a8aff40;
-  animation: beam 7s ease-in-out infinite;
-}
-.scope {
-  width: 76%;
-  height: 73%;
-  position: absolute;
-}
-.scope i {
-  position: absolute;
-  height: 15px;
-  width: 15px;
-  background:
-    linear-gradient(#889ce38a, #889ce38a) no-repeat center / 100% 1px,
-    linear-gradient(#889ce38a, #889ce38a) no-repeat center / 1px 100%;
-}
-.scope i:nth-child(even) {
-  right: 0;
-}
-.scope i:nth-child(n + 3) {
-  bottom: 0;
-}
-@keyframes beam {
-  0%,
-  100% {
-    top: 17%;
-    opacity: 0.15;
-  }
-  50% {
-    top: 83%;
-    opacity: 0.24;
-  }
-  25%,
-  75% {
-    opacity: 0.92;
-  }
-}
-@keyframes highlight {
-  0%,
-  100% {
-    mask-position: 0 87%;
-  }
-  50% {
-    mask-position: 0 13%;
-  }
-}
-[data-season='spring'] .bio-art {
-  --hue: -80deg;
-}
-[data-season='summer'] .bio-art {
-  --hue: 134deg;
-}
-[data-season='autumn'] .bio-art {
-  --hue: 105deg;
-}
-.light .biometric {
-  filter: hue-rotate(var(--hue)) saturate(1.6) brightness(0.73);
-}
 .block {
   padding: 70px 0 82px;
 }
@@ -825,9 +711,6 @@ body:has(dialog[open]) {
   .bio {
     max-width: 92%;
   }
-  .bio-art {
-    right: -6%;
-  }
 }
 @media (max-width: 960px) {
   .bar {
@@ -891,10 +774,6 @@ body:has(dialog[open]) {
   .bio {
     max-width: 97%;
   }
-  .bio-art {
-    width: 55%;
-    right: -6%;
-  }
   .about,
   .job {
     gap: 26px;
@@ -943,15 +822,6 @@ body:has(dialog[open]) {
     font-size: 1rem;
     max-width: 520px;
     margin: 17px 0 23px;
-  }
-  .bio-art {
-    position: relative;
-    width: min(119%, 480px);
-    height: auto;
-    aspect-ratio: 1.23;
-    left: 50%;
-    transform: translateX(-50%);
-    margin: 4px 0 12px;
   }
   h1 {
     font-size: clamp(2.3rem, 11.95vw, 4.5rem);
